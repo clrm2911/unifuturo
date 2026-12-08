@@ -40,6 +40,7 @@
                 <form class="asignatura-form" action="/administrador/asignaturas/guardar" method="post">
                     {% if asignatura %}
                     <input type="hidden" name="id_as" value="{{ asignatura[0] }}">
+                    <input type="hidden" name="id_pro_orig" value="{{ asignatura[1] }}">
                     {% else %}
                     <input type="hidden" name="es_nuevo" value="1">
                     {% endif %}

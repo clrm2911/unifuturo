@@ -1460,16 +1460,19 @@ def guardar_asignatura():
                 UPDATE asignatura SET
                     id_pro = :id_pro,
                     semestre = :semestre,
-                    nom = :nombre,  # <-- Incluir nombre
+                    nom = :nombre,
                     descripcion = :descripcion
-                WHERE id_as = :id_as
+                WHERE id_as = :id_as AND id_pro = :id_pro_orig
             """, {
                 "id_as": id_as,
+                "id_pro_orig": request.form.get('id_pro_orig'),
                 "id_pro": id_pro,
                 "semestre": semestre,
                 "nombre": nombre,  # <-- Incluir nombre
                 "descripcion": descripcion
             })
+            if cursor.rowcount == 0:
+                return jsonify({"success": False, "message": "Asignatura no encontrada"}), 404
         
         conexion.commit()
         return jsonify({

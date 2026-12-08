@@ -133,3 +133,21 @@ class T4CrearAsignatura(unittest.TestCase):
         r = c.post('/administrador/asignaturas/guardar', data={'es_nuevo': '1', 'id_pro': '2', 'semestre': '3', 'nombre': 'Hidraulica'})
         self.assertEqual((r.status_code, r.get_json()['success']), (200, True), r.get_json())
         self.assertEqual(db("SELECT COUNT(*) FROM asignatura WHERE id_pro=2 AND nom='Hidraulica'")[0][0], 1)
+
+
+class T5EditarAsignatura(unittest.TestCase):
+    def editar(self, c, orig):
+        return c.post('/administrador/asignaturas/guardar', data={'id_as': '1', 'id_pro': '1', 'id_pro_orig': orig,
+                                                                 'semestre': '2', 'nombre': 'Programacion Editada'})
+
+    def test_editar(self):
+        c = cliente()
+        login_admin(c)
+        pagina = c.get('/administrador/asignaturas/editar/1/1').get_data(as_text=True)
+        self.assertIn('name="id_pro_orig" value="1"', pagina)
+        antes = db('SELECT COUNT(*) FROM asignatura')[0][0]
+        r = self.editar(c, '1')
+        self.assertEqual(r.status_code, 200, r.get_json())
+        self.assertEqual(db('SELECT nom, semestre FROM asignatura WHERE id_as=1 AND id_pro=1')[0], ('Programacion Editada', 2))
+        self.assertEqual(db('SELECT COUNT(*) FROM asignatura')[0][0], antes)
+        self.assertEqual(self.editar(c, '3').status_code, 404)
