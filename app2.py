@@ -954,10 +954,12 @@ def eliminar_programa(id_programa):
     conexion = obtener_conexion()
     cursor = conexion.cursor()
     try:
-        cursor.execute("""
-            DELETE FROM programa
-            WHERE id_pro = :id_pro
-        """, {"id_pro": id_programa})
+        params = {"id_pro": id_programa}
+        cursor.execute("SELECT COUNT(*) FROM solicitud WHERE id_pro = :id_pro", params)
+        if cursor.fetchone()[0]:
+            return "No se puede eliminar el programa porque tiene solicitudes asociadas", 409
+        for tabla in ("asignatura", "configurar", "requisitos", "programa"):
+            cursor.execute(f"DELETE FROM {tabla} WHERE id_pro = :id_pro", params)
         conexion.commit()
         return redirect('/administrador/programas')
     except Exception as e:

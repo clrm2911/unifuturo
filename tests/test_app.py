@@ -193,3 +193,29 @@ class T8ErroresDelServidor(unittest.TestCase):
         login_student(c, 'Carlos')
         self.assertEqual(c.get('/solicitudes_usuario').get_json(),
                          [{'nombrePrograma': 'Ingeniería industrial', 'pagado': True}])
+
+
+class T9EliminarPrograma(unittest.TestCase):
+    tablas = ('programa', 'asignatura', 'configurar', 'requisitos')
+
+    def cuantos(self, id_pro):
+        return [db(f'SELECT COUNT(*) FROM {t} WHERE id_pro=:id', {'id': id_pro})[0][0] for t in self.tablas]
+
+    def test_con_solicitudes_no_se_borra(self):
+        c = cliente()
+        login_admin(c)
+        antes = self.cuantos(1)
+        self.assertEqual(c.post('/administrador/programas/eliminar/1').status_code, 409)
+        self.assertEqual(self.cuantos(1), antes)
+
+    def test_sin_solicitudes_se_borra_todo(self):
+        db("INSERT INTO programa (id_pro, nombre) VALUES (99, 'DesechableT9')")
+        db("INSERT INTO asignatura (id_as, id_pro, nom) VALUES (99, 99, 'x')")
+        db("INSERT INTO configurar VALUES (1, 99)")
+        db("INSERT INTO requisitos (id_re, id_pro, nom) VALUES (99, 99, 'x')")
+        nadie, c = cliente(), cliente()
+        r = nadie.post('/administrador/programas/eliminar/99')
+        self.assertEqual((r.status_code, r.location), (302, '/administrador/login'))
+        login_admin(c)
+        self.assertEqual(c.post('/administrador/programas/eliminar/99').status_code, 302)
+        self.assertEqual(self.cuantos(99), [0, 0, 0, 0])
