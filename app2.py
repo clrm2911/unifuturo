@@ -248,7 +248,8 @@ def crear_tablas():
                 id_usuario NUMBER,
                 estado VARCHAR2(100),
                 FOREIGN KEY (id_pro) REFERENCES programa(id_pro),
-                FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
+                FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario),
+                CONSTRAINT uq_solicitud UNIQUE (id_usuario, id_pro)
             )
         """),
         ("revisar", """
@@ -1144,10 +1145,14 @@ def guardar_programa():
 
 @app.route('/guardar_requisitos', methods=['POST'])
 def guardar_requisitos():
+    if not session.get('user_id'):
+        return jsonify({'error': 'Debe iniciar sesión'}), 401
+
     data = request.get_json()
     requisitos = data.get("requisitos", [])
     nombre_programa = data.get("nombrePrograma")
     datos_formulario = data.get("datosFormulario", {})
+    duplicada = {'error': 'Ya existe una solicitud para este programa'}
 
     conexion = obtener_conexion()
     cursor = conexion.cursor()
@@ -1157,25 +1162,22 @@ def guardar_requisitos():
         cursor.execute("SELECT id_pro FROM programa WHERE nombre = :nombre_programa", 
                       {"nombre_programa": nombre_programa})
         prog = cursor.fetchone()
+        if not prog:
+            return jsonify({'error': 'Programa no encontrado'}), 404
+
+        ids = {'id_pro': prog[0], 'id_usuario': session['user_id']}
+        cursor.execute("SELECT 1 FROM solicitud WHERE id_pro = :id_pro AND id_usuario = :id_usuario", ids)
+        if cursor.fetchone():
+            return jsonify(duplicada), 409
 
         # 1. Insertar la solicitud
+        id_var = cursor.var(oracledb.NUMBER)
         cursor.execute("""
             INSERT INTO solicitud (id_ins, id_pro, id_usuario, estado)
             VALUES (solicitud_seq.NEXTVAL, :id_pro, :id_usuario, 'Pendiente')
-        """, {
-            'id_pro': prog[0],
-            'id_usuario': session.get('user_id')
-        })
-
-        conexion.commit()
-        cursor.execute("SELECT id_ins FROM solicitud WHERE id_pro = :id_pro AND id_usuario = :id_usuario", 
-                      {
-                       'id_pro': prog[0],
-                       'id_usuario': session.get('user_id')
-                       })
-        soli = cursor.fetchone()
-
-        id_ins = soli[0]
+            RETURNING id_ins INTO :id_ins
+        """, {**ids, 'id_ins': id_var})
+        id_ins = int(id_var.getvalue()[0])
         print("ID de la solicitud creada:", id_ins)
 
         # 2. Insertar cada requisito en la tabla contenido
@@ -1212,7 +1214,6 @@ def guardar_requisitos():
                     'info': info,
                     'nom_con': req['nom_con']
                 })
-        conexion.commit()
 
         # 3. Crear el pago correspondiente
         cursor.execute("""
@@ -1230,6 +1231,9 @@ def guardar_requisitos():
     except Exception as e:
         conexion.rollback()
         print("Error:", e)
+        # Dos envíos simultáneos: la restricción de la base de datos frena el segundo
+        if 'UQ_SOLICITUD' in str(e):
+            return jsonify(duplicada), 409
         return jsonify({'error': str(e)}), 500
 
     finally:

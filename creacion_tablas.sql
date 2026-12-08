@@ -57,7 +57,8 @@ CREATE TABLE solicitud (
     id_usuario NUMBER,
     estado VARCHAR2(100),
     FOREIGN KEY (id_pro) REFERENCES programa(id_pro),
-    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
+    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario),
+    CONSTRAINT uq_solicitud UNIQUE (id_usuario, id_pro)
 );
 
 CREATE TABLE revisar (

@@ -151,3 +151,24 @@ class T5EditarAsignatura(unittest.TestCase):
         self.assertEqual(db('SELECT nom, semestre FROM asignatura WHERE id_as=1 AND id_pro=1')[0], ('Programacion Editada', 2))
         self.assertEqual(db('SELECT COUNT(*) FROM asignatura')[0][0], antes)
         self.assertEqual(self.editar(c, '3').status_code, 404)
+
+
+class T6SinDuplicados(unittest.TestCase):
+    datos = {'nombrePrograma': 'Ingeniería civil', 'datosFormulario': {'requisito_3': '123'},
+             'requisitos': [{'tipo': 'info personal', 'id_re': 3, 'nom_con': 'Cedula'}]}
+
+    def test_la_base_de_datos_rechaza_duplicados(self):
+        with self.assertRaises(oracledb.IntegrityError):
+            db("INSERT INTO solicitud VALUES (solicitud_seq.NEXTVAL, 1, 1, 'Pendiente')")
+
+    def test_una_sola_solicitud(self):
+        c = cliente()
+        self.assertEqual(c.post('/guardar_requisitos', json=self.datos).status_code, 401)
+        register(c, 'dupT6')
+        self.assertEqual(c.post('/guardar_requisitos', json={**self.datos, 'nombrePrograma': 'No existe'}).status_code, 404)
+        self.assertEqual(c.post('/guardar_requisitos', json=self.datos).status_code, 200)
+        self.assertEqual(c.post('/guardar_requisitos', json=self.datos).status_code, 409)
+        for tabla in ('solicitud', 'contenido', 'pago'):
+            sql = (f"SELECT COUNT(*) FROM {tabla} WHERE id_ins IN (SELECT s.id_ins FROM solicitud s "
+                   "JOIN usuario u ON u.id_usuario=s.id_usuario WHERE u.nombre='dupT6')")
+            self.assertEqual(db(sql)[0][0], 1, tabla)
