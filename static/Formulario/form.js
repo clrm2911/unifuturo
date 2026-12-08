@@ -481,45 +481,39 @@ function validarCamposPago() {
 
 // Confirmar pago simulado
 document.getElementById("btn-confirmar-pago").addEventListener("click", () => {
-  // Simulación de pago exitoso
-  mostrarModalExito("Pago procesado exitosamente.");
+  const id = formularioSeleccionado.id;
 
-  // Cambiar estado del formulario a pagado
-  const index = formulariosRealizados.findIndex(
-    (f) => f.id === formularioSeleccionado.id
-  );
-  if (index !== -1) {
-    formulariosRealizados[index].pagado = true;
-    formulariosRealizados[index].estado = "Pago Aceptado";
-  }
-
-  // Ocultar formulario de pago
-  document.getElementById("formulario-pago").style.display = "none";
-
-  // Recargar lista de formularios y solicitudes
-  renderizarFormularios();
-  cargarSolicitudes();
-  //mostrarEnSolicitudes();
-
-  //aqui entra la parte del fetch para enviar el pago al backend y cambiar el estado de pago
   fetch('/confirmar_pago', {
     method: 'POST',
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ id: formularioSeleccionado.id })
+    body: JSON.stringify({ id })
   })
-  .then(response => {
-    if (!response.ok) {
-      throw new Error('Error al confirmar el pago en el backend.');
+  .then(async response => {
+    const data = await response.json();
+    // Solo se marca como pagado si el servidor lo confirma
+    if (!response.ok) return mostrarModalError(data.error);
+
+    mostrarModalExito("Pago procesado exitosamente.");
+
+    // Cambiar estado del formulario a pagado
+    const index = formulariosRealizados.findIndex((f) => f.id === id);
+    if (index !== -1) {
+      formulariosRealizados[index].pagado = true;
+      formulariosRealizados[index].estado = "Pago Aceptado";
     }
-    return response.json();
-  })
-  .then(data => {
-    console.log("Pago confirmado en backend:", data);
+
+    // Ocultar formulario de pago
+    document.getElementById("formulario-pago").style.display = "none";
+
+    // Recargar lista de formularios y solicitudes
+    renderizarFormularios();
+    cargarSolicitudes();
   })
   .catch(error => {
     console.error("Error al enviar confirmación de pago:", error);
+    mostrarModalError("No se pudo confirmar el pago.");
   });
 });
 
@@ -798,9 +792,16 @@ function confirmarHomologacion(nombrePrograma) {
     texto
   }),
 })
-
-  mostrarModalExito("Homologacion enviada.");
-  cerrarModalHomologacion();
+  .then(async (response) => {
+    const data = await response.json();
+    if (!response.ok) return mostrarModalError(data.error);
+    mostrarModalExito("Homologacion enviada.");
+    cerrarModalHomologacion();
+  })
+  .catch((error) => {
+    console.error("Error al enviar la homologación:", error);
+    mostrarModalError("No se pudo enviar la homologación.");
+  });
 }
 
 function abrirModalVerHomologaciones() {
