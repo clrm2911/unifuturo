@@ -1440,6 +1440,7 @@ def guardar_asignatura():
                 }), 400
             
             # Insertar nueva asignatura incluyendo el nombre
+            id_var = cursor.var(oracledb.NUMBER)
             cursor.execute("""
                 INSERT INTO asignatura (id_as, id_pro, semestre, nom, descripcion)
                 VALUES (asignatura_seq.NEXTVAL, :id_pro, :semestre, :nombre, :descripcion)
@@ -1449,10 +1450,10 @@ def guardar_asignatura():
                 "semestre": semestre,
                 "nombre": nombre,  # <-- Incluir nombre
                 "descripcion": descripcion,
-                "id_as": cursor.var(oracledb.NUMBER)
+                "id_as": id_var
             })
             
-            id_as = cursor.fetchone()[0]
+            id_as = id_var.getvalue()[0]
         else:
             # Actualizar asignatura existente incluyendo el nombre
             cursor.execute("""

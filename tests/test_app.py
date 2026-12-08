@@ -124,3 +124,12 @@ class T3SoloLoPropio(unittest.TestCase):
         self.assertEqual(db("SELECT COUNT(*) FROM homologacion WHERE nom_as='AjenaT3'")[0][0], 0)
         self.assertEqual(juan.post('/confirmar_pago', json={'id': 1}).status_code, 200)
         self.assertEqual(self.pago1(), 'Pagado')
+
+
+class T4CrearAsignatura(unittest.TestCase):
+    def test_crear(self):
+        c = cliente()
+        login_admin(c)
+        r = c.post('/administrador/asignaturas/guardar', data={'es_nuevo': '1', 'id_pro': '2', 'semestre': '3', 'nombre': 'Hidraulica'})
+        self.assertEqual((r.status_code, r.get_json()['success']), (200, True), r.get_json())
+        self.assertEqual(db("SELECT COUNT(*) FROM asignatura WHERE id_pro=2 AND nom='Hidraulica'")[0][0], 1)
