@@ -297,6 +297,10 @@ document.addEventListener("DOMContentLoaded", () => {
     .then((response) => response.json())
     .then((data) => {
       console.log("Respuesta del servidor:", data);
+      if (data.error) {
+        mostrarModalAdvertencia(data.error);
+        return;
+      }
       mostrarModalAdvertencia("Solicitud enviada, Recarga la pagina");
     })
     .catch((error) => {
