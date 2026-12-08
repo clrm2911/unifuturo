@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrativo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/Administrador/Dashboard/dashboard.css">
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+</head>
+<body>
+    <div class="admin-container">
+        {% include 'Administrador/sidebar.html' %}
+        <main class="admin-content">
+            <header class="content-header">
+                <div class="user-info">
+                    <span>Bienvenido, <strong>{{ admin.nombre }}</strong></span>
+                    <a href="/administrador/logout" class="logout-btn">
+                        <ion-icon name="log-out-outline"></ion-icon>
+                    </a>
+                </div>
+            </header>
+            <h1>BIENVENIDO ADMINISTRADOR</h1>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programas - Panel Administrativo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/Administrador/Dashboard/dashboard.css">
+    <link rel="stylesheet" href="/static/Administrador/Programas/programas.css">
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+</head>
+<body>
+    <div class="admin-container">
+        {% include 'Administrador/sidebar.html' %}
+        
+        <main class="admin-content">
+            <header class="content-header">
+                <div class="user-info">
+                    <span>Bienvenido, <strong>{{ admin.nombre }}</strong></span>
+                    <a href="/administrador/logout" class="logout-btn">
+                        <ion-icon name="log-out-outline"></ion-icon>
+                    </a>
+                </div>
+            </header>
+
+            <section class="programas-container">
+                <div class="section-header">
+                    <h1>Gestión de Programas</h1>
+                    <a href="/administrador/programas/nuevo" class="btn btn-success">
+                        <ion-icon name="add-outline"></ion-icon>
+                        Añadir Programa
+                    </a>
+                </div>
+                
+                {% if error %}
+                <div class="alert alert-danger">
+                    <ion-icon name="alert-circle-outline"></ion-icon>
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                <div class="table-container">
+                    <table class="programas-table">
+                        <thead>
+                            <tr>
+                                <th>Programa</th>
+                                <th class="col-status">Descripción</th>
+                                <th>Semestres</th>
+                                <th class="col-small">Inscripción</th>
+                                <th class="col-money">Matrícula</th>
+                                <th class="col-money">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for programa in programas %}
+                            <tr>
+                                <td>{{ programa[1] }}</td>
+                                <td class="truncate">{{ programa[2] }}</td>
+                                <td>{{ programa[3] }}</td>
+                                <td class="monetary">{{ "{:,.0f}".format(programa[4]) }}</td>  <!-- costo_ins -->
+                                <td class="monetary">{{ "{:,.0f}".format(programa[5]) }}</td>  <!-- costo_pro -->
+                                <td>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,306 @@
+body {
+    font-family: 'Merriweather', serif;
+    margin: 0;
+    padding: 0;
+    background-color:#831111;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* Nuevo contenedor que organiza izquierda y derecha */
+.main-box {
+    display: flex;
+    justify-content: center;
+    /* Centra horizontalmente todo el bloque */
+    align-items: center;
+    /* Centra verticalmente */
+    background-color:#ffffff;
+    padding: 40px;
+    border-radius: 12px;
+    gap: 60px;
+}
+
+/* Caja izquierda: formulario */
+.wrass {
+    width: 400px;
+    height: 520px;
+    background:#880101;
+    border: 2px solid #000000;
+    border-radius: 10px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 0 30px #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    transition: height .2 ease;
+
+}
+
+.wrass.active {
+    height: 600px;
+}
+
+.wrass .form-box {
+    width: 100;
+    padding: 40px;
+}
+
+.wrass .form-box.login {
+    transition: transform .18s ease;
+    transform: translateX(0);
+}
+
+.wrass.active .form-box.login {
+    transition: none;
+    transform: translateX(-400px);
+}
+
+.wrass .form-box.register {
+    position: absolute;
+    transition: none;
+    transform: translateX(400px);
+}
+
+.wrass.active .form-box.register {
+    transition: transform .18s ease;
+    transform: translateX(0);
+}
+
+.wrass .icon-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 45px;
+    height: 45px;
+    background: #ffffff;
+    font-size: 2em;
+    color: #880101;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-bottom-left-radius: 20px;
+    cursor: pointer;
+    z-index: 1;
+}
+
+
+
+.wrass.active .form-box.register.register-expanded {
+    height: 650px;
+    padding-top: 20px;
+    padding-bottom: 40px;
+}
+
+/* Esta es la clave: cuando el registro está expandido, subo la altura del contenedor .wrass para que quepa */
+.wrass.active.register-expanded {
+    height: 700px !important; /* ajusta este valor para que quepa el mensaje */
+}
+
+
+
+.form-box h2 {
+    font-size: 2em;
+    color:#ffffff;
+    text-align: center;
+}
+
+.input-box {
+    position: relative;
+    width: 100%;
+    height: 50px;
+    border-bottom: 2px solid #ffffff;
+    margin: 30px 0;
+}
+
+.input-box label {
+    position: absolute;
+    top: 50%;
+    left: 5px;
+    transform: translateY(-50%);
+    font-size: 1em;
+    color:#ffffff;
+    font-weight: 500;
+    pointer-events: none;
+    transition: .5s;
+}
+
+.input-box input:focus~label,
+.input-box input:valid~label {
+    top: -5px;
+}
+
+.input-box input {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 1em;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0 35px 0 5px;
+}
+
+.input-box .icon {
+    position: absolute;
+    right: 8px;
+    font-size: 1.2em;
+    color: #ffffff;
+    line-height: 57px;
+}
+
+.btn {
+    font-family: 'Merriweather', serif;
+    width: 100%;
+    height: 45px;
+    background: #ffffff;
+    border: none;
+    outline: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1em;
+    color: #162938;
+    font-weight: 500;
+}
+
+.login-register {
+    font-size: .9em;
+    color: #ffffff;
+    text-align: center;
+    font-weight: 500;
+    margin: 25px 0 10px;
+}
+
+.login-register p a {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.login-register p a:hover {
+    text-decoration: underline;
+}
+
+/* Caja derecha: texto */
+.login-container {
+    color: #f0f0f0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 300px;
+}
+
+.login-container h1 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.login-container p {
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.input-error {
+    color:#880101;
+    background-color: #ffffff;
+    border: 1px solid #880101;
+    padding: 10px;
+    margin: 10px 0 20px 0;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    text-align: center;
+}
+.graduation-options {
+    font-size: .9em;
+    color: #ffffff;
+    font-weight: 500;
+    margin: 15px 0;
+}
+
+.graduation-options label {
+    display: block;
+    margin-bottom: 5px;
+}
+.toast {
+  position: relative; /* dentro del formulario */
+  margin: 0 auto 10px auto; /* centrado horizontal y espacio abajo */
+  max-width: 280px;
+  background-color: #ffffff; /* rojo error (igual que .input-error) */
+  color: #880101;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 6px;
+  text-align: center;
+  box-shadow: 0 1px 5px rgba(0,0,0,0.3);
+}
+
+.toast.hide {
+  opacity: 0;
+  height: 0;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* === NUEVOS ESTILOS AÑADIDOS === */
+
+/* Nuevo estilo para el título de Uninorte */
+.titulo-uninorte {
+    font-family: 'Georgia', serif;
+    font-size: 36px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 20px;
+    color: #000000;
+}
+
+/* Estilo del texto debajo del título */
+.descripcion-uninorte {
+    font-size: 18px;
+    text-align: center;
+    color: #000000;
+    line-height: 1.6;
+}
+
+/* Imagen de gorro de graduación */
+.imagen-gorro {
+    display: block;
+    margin: 30px auto 0 auto;
+    max-width: 200px;
+    height: auto;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+    transition: transform 0.3s ease;
+}
+
+.imagen-gorro:hover {
+    transform: scale(1.05);
+}
+
+.remember-forgot label {
+  color: #ffffff;
+  font-size: 0.9em;
+}
+
+.graduation-options {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 15px;
+  font-size: 1em; /* Tamaño más grande */
+  color: #ffffff;
+}
+
+.graduation-options .radio-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1em;
+  font-weight: 500;
+}
+

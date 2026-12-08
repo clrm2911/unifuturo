@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homologaciones - Panel Administrativo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/Administrador/Dashboard/dashboard.css">
+    <link rel="stylesheet" href="/static/Administrador/Homologaciones/homologaciones.css">
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+</head>
+<body>
+    <div class="admin-container">
+        {% include 'Administrador/sidebar.html' %}
+        <main class="admin-content">
+            <header class="content-header">
+                <div class="user-info">
+                    <span>Bienvenido, <strong>{{ admin.nombre }}</strong></span>
+                    <a href="/administrador/logout" class="logout-btn">
+                        <ion-icon name="log-out-outline"></ion-icon>
+                    </a>
+                </div>
+            </header>
+
+            <section class="homologaciones-container">
+                <h1>Solicitudes de Homologación</h1>
+                
+                {% if error %}
+                <div class="error-message">
+                    <ion-icon name="alert-circle-outline"></ion-icon>
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                <table class="homologaciones-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Solicitud</th>
+                            <th>Asignatura</th>
+                            <th>Estado</th>
+                            <th>Justificación</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for homologacion in homologaciones %}
+                        <tr>
+                            <td>{{ homologacion.id_ho }}</td>
+                            <td>{{ homologacion.id_ins }}</td>
+                            <td>{{ homologacion.nom_as }}</td>
+                            <td>
+                                {% if homologacion.estado_hom == 'aprobada' %}
+                                    <span class="estado-aprobada">Aprobada</span>
+                                {% elif homologacion.estado_hom == 'rechazada' %}
+                                    <span class="estado-rechazada">Rechazada</span>
+                                {% else %}
+                                    <span class="estado-pendiente">Pendiente</span>
+                                {% endif %}
+                            </td>
+                            <td class="comentarios-cell">
+                                {{ homologacion.justificacion|truncate(50) }}
+                            </td>
+                            <td>
+                                {% if homologacion.estado_hom != 'aprobada' and homologacion.estado_hom != 'rechazada' %}
+                                <form class="form-inline" action="/actualizar-estado-homologacion/{{ homologacion.id_ho }}" method="post">
+                                    <button type="submit" name="estado" value="aprobada" class="action-btn accept-btn">
+                                        <ion-icon name="checkmark-outline"></ion-icon>
+                                    </button>
+                                    <button type="submit" name="estado" value="rechazada" class="action-btn reject-btn">
+                                        <ion-icon name="close-outline"></ion-icon>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

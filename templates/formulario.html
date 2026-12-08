@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Formulario</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='Formulario/form.css') }}"
+    />
+    <script
+      type="module"
+      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"
+    ></script>
+    <script
+      nomodule
+      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"
+    ></script>
+  </head>
+
+  <body>
+    <div class="container">
+      <aside class="sidebar">
+        <div class="logo">
+          <img
+            src="{{ url_for('static', filename='Formulario/imagenes/uni.png') }}"
+            alt="Logo Uninorte"
+          />
+        </div>
+        <nav class="menu">
+          <ul>
+            <li class="menu-item active" data-section="inicio">
+              <ion-icon name="home-outline"></ion-icon> Inicio
+            </li>
+            <li class="menu-item" data-section="programas">
+              <ion-icon name="book-outline"></ion-icon> Programas Disponibles
+            </li>
+            <li class="menu-item" data-section="pagos">
+              <ion-icon name="card-outline"></ion-icon> Pagos
+            </li>
+            <li class="menu-item" data-section="solicitudes">
+              <ion-icon name="document-outline"></ion-icon> Solicitudes
+            </li>
+            {% if tipo_usuario == 'Transferencia' %}
+            <li class="menu-item" data-section="homologacion">
+              <ion-icon name="repeat-outline"></ion-icon> Homologación
+            </li>
+            {%endif%}
+          </ul>
+        </nav>
+        <div class="logout">
+          <a href="{{ url_for('login') }}">
+            <ion-icon name="log-out-outline"></ion-icon> Salir
+          </a>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section id="inicio" class="content-section active">
+          <div id="mensaje-bienvenida">
+            <h1 style="color: #162938">
+              ¡CADA VEZ MÁS CERCA DE SER PARTE DE UNINORTE!
+            </h1>
+            <p>
+              <a href="#" id="link-programas"
+                >Ingresa al programa que quieres y llena el formulario</a
+              >
+            </p>
+          </div>
+        </section>
+
+        <section id="homologacion" class="content-section active p-4">
+          <div id="contenido-homologacion" class="mb-4"></div>
+
+          <!-- Modal Homologar -->
+          <div id="modal-homologar" class="modal" style="display: none">
+            <div class="modal-content">
+              <h3 class="modal-title">Seleccionar Materia para Homologar</h3>
+              <div class="form-group">
+                <input
+                  type="text"
+                  id="buscador-materias"
+                  class="form-control mb-2"
+                  placeholder="Buscar materia..."
+                />
+                <select id="select-materias" class="form-control mb-2"></select>
+                <textarea
+                  id="texto-homologacion"
+                  class="form-control mb-3"
+                  placeholder="Justificación..."
+                  rows="3"
+                ></textarea>
+              </div>
+              <div class="text-end">
+                <button
+                  id="btn-cancelar-homologacion"
+                  class="btn btn-secondary me-2"
+                >
+                  Cancelar
+                </button>
+                </button>
+                <button id="btn-confirmar-homologacion" class="btn btn-primary">
+                  Homologar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modal Ver Homologaciones -->
+          <div
+            id="modal-ver-homologaciones"
+            class="modal"
+            style="display: none"
+          >
+            <div class="modal-content">
+              <h3 class="modal-title">Materias Homologadas</h3>
+              <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Materia</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabla-homologaciones-body"></tbody>
+                </table>
+              </div>
+              <div class="modal-footer d-flex justify-content-end">
+                  <button
+                    class="btn btn-danger"
+                    onclick="document.getElementById('modal-ver-homologaciones').style.display='none'"
+                  >
+                    Cerrar
+                  </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="programas" class="content-section">
+          <div class="program-header">
+            <h1>Programas Disponibles</h1>
+            <hr />
+          </div>
+
+          <div id="formulario-programa"></div>
+          <!-- Aquí aparecerá el formulario al aplicar -->
+          <div id="formulario-anexos" style="display: none; margin-top: 30px">
+            <h2
+              id="titulo-anexos"
+              style="text-align: center; margin-bottom: 20px"
+            ></h2>
+            <h3 style="margin-top: 30px; color: #162938">
+              Documentos a Anexar
+            </h3>
+            <table
+              id="tabla-documentos"
+              style="width: 100%; border-collapse: collapse"
+            >
+              <thead>
+                <tr>
+                  <th style="text-align: left">Documento</th>
+                  <th>Adjuntar</th>
+                  <th>Marcar</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Documentos se llenarán dinámicamente -->
+                <!-- En la funcion: function llenarDocumentosFaltantes(nombrePrograma, requisitos)-->
+              </tbody>
+            </table>
+            <div id="modal-overlay" class="modal-overlay" style="display: none">
+              <div id="ventana-adjunto" class="modal">
+                <h3 style="margin-top: 0">Adjuntar Documento</h3>
+                <label for="nombre-doc">Nombre del documento:</label>
+                <input
+                  type="text"
+                  id="nombre-doc"
+                  placeholder="Ej: certificado.pdf"
+                  style="width: 100%; margin-bottom: 10px"
+                />
+                <div
+                  style="display: flex; gap: 10px; justify-content: flex-end"
+                >
+                  <button class="btn btn-primary" onclick="adjuntarDocumento()">
+                    Adjuntar
+                  </button>
+                  <button
+                    class="btn btn-secondary"
+                    onclick="cerrarVentanaAdjunto()"
+                  >
+                    Cerrar
+                  </button>
+                </div>
+              </div>
+            </div>
+            <button
+              id="btn-enviar-solicitud"
+              class="btn btn-primary"
+              style="margin-top: 20px"
+            >
+              Enviar Solicitud
+            </button>
+          </div>
+
+          <div class="program-list">
+            {% for programa in programas %}
+            <div class="program-card">
+              <div class="program-info">
+                <h2>{{ programa.nombre }}</h2>
+                <p>
+                  <strong>Duración:</strong> {{ programa.nro_semestres }}
+                  semestres
+                </p>
+                <div style="display: flex; gap: 10px; margin-top: 10px">
+                  <button
+                    class="aplicar-btn"
+                    onclick="verificarSolicitud('{{ programa.nombre }}')"
+                  >
+                    Aplicar
+                  </button>
+                  <button
+                    class="btn btn-primary"
+                    onclick="abrirModalInfo(this)"
+                    data-nombre="{{ programa.nombre }}"
+                    data-descripcion="{{ programa.descripcion | escape }}"
+                    data-programa="{{ programa.costo_pro }}"
+                  >
+                    Más información
+                  </button>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </section>
+        <section id="pagos" class="content-section">
+          <div class="proceso-pago-header">
+            <h1>Proceso de pago</h1>
+            <hr class="linea-roja" />
+          </div>
+
+          <div id="lista-formularios">
+            <!-- Aquí se mostrarán los formularios guardados -->
+          </div>
+
+          <div
+            id="mensaje-no-formularios"
+            style="
+              display: none;
+              margin-top: 20px;
+              color: #666;
+              font-style: italic;
+            "
+          >
+            <ion-icon
+              name="alert-circle-outline"
+              style="vertical-align: middle; font-size: 24px; color: #cc0000"
+            ></ion-icon>
+            No se ha aplicado a ningún programa.
+          </div>
+
+          <div
+            id="formulario-pago"
+            class="formulario-pago"
+            style="display: none"
+          >
+            <div class="cuadro-pago">
+              <h2>
+                <ion-icon name="card-outline"></ion-icon> Pago de inscripción
+              </h2>
+              <p class="valor-pago">
+                Paga el valor de la inscripción:
+                <strong>$140.800 pesos</strong>, no reembolsables
+              </p>
+
+              <div class="pago-simulado">
+                <label for="num-tarjeta">Número de tarjeta</label>
+                <input
+                  type="text"
+                  id="num-tarjeta"
+                  placeholder="1234 5678 9012 3456"
+                  maxlength="19"
+                />
+
+                <label for="fecha-exp">Fecha de expiración</label>
+                <input type="month" id="fecha-exp" />
+
+                <label for="cvv">CVV</label>
+                <input
+                  type="password"
+                  id="cvv"
+                  maxlength="4"
+                  placeholder="123"
+                />
+
+                <button
+                  id="btn-confirmar-pago"
+                  class="btn btn-primary"
+                  disabled
+                >
+                  <ion-icon name="checkmark-circle-outline"></ion-icon>
+                  Confirmar pago
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="solicitudes" class="content-section">
+          <div class="proceso-pago-header">
+            <h1>Estado de Solicitud</h1>
+            <hr class="linea-roja" />
+          </div>
+          <div id="contenedor-solicitudes" style="margin-top: 20px"></div>
+        </section>
+      </main>
+    </div>
+    <script
+      type="module"
+      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"
+    ></script>
+    <script
+      nomodule
+      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"
+    ></script>
+    <script src="/static/Formulario/form.js"></script>
+    <div id="spinner" class="spinner-container" style="display: none">
+      <div class="spinner"></div>
+    </div>
+    <div id="modal-error" class="modal-overlay" style="display: none">
+      <div class="modal-content">
+        <h2 style="color: red">❌ Error</h2>
+        <p id="mensaje-error"></p>
+        <button onclick="cerrarModalError()" class="btn btn-secondary">
+          Cerrar
+        </button>
+      </div>
+    </div>
+    <!-- AGREGARRRRRRRRR -->
+    <div id="modal-advertencia" class="modal-overlay" style="display: none">
+      <div class="modal-content">
+        <h2 style="color: #cc9900">⚠ Atención</h2>
+        <p id="mensaje-advertencia"></p>
+        <button onclick="cerrarModalAdvertencia()" class="btn btn-secondary">
+          Cerrar
+        </button>
+      </div>
+    </div>
+    <div id="modal-exito" class="modal-overlay" style="display: none">
+      <div class="modal-content">
+        <h2>✅ Éxito</h2>
+        <p id="mensaje-exito"></p>
+        <button onclick="cerrarModalExito()" class="btn btn-primary">OK</button>
+      </div>
+    </div>
+    <div id="modal-info" class="modal-overlay" style="display: none">
+      <div class="modal-content" style="max-width: 600px">
+        <h2 id="modal-nombre-programa"></h2>
+        <p>
+          <strong>Descripción:</strong> <span id="modal-descripcion"></span>
+        </p>
+        <p>
+          <strong>Costo del programa:</strong> $<span
+            id="modal-programa"
+          ></span>
+        </p>
+        <button onclick="cerrarModalInfo()" class="btn btn-primary">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </body>
+</html>

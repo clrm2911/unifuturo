@@ -1,0 +1,182 @@
+/* Estilo general */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Merriweather', serif;
+  margin: 0;
+  padding: 0;
+  background-color: #f9f9f9;
+}
+html, body {
+  height: 100%;
+}
+
+.seccion-cabeza {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 80px; /* más espacio */
+  background-color: #ffffff;
+  position: relative;
+  gap: 40px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05); /* ligero sombreado */
+}
+
+.nav-item {
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+}
+
+.nav-item.left,
+.nav-item.right {
+  flex: none;
+}
+
+.nav-item a {
+  text-decoration: none;
+  color: #333;
+  font-weight: bold;
+  transition: color 0.3s ease;
+  font-size: 18px;
+  padding: 14px;
+}
+
+.nav-item a:hover {
+  color: #aa0202b7;
+}
+
+.logo-y-nav {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.logo {
+  max-width: 200px; /* antes era 150px */
+  height: auto;
+}
+
+/* Sección Portales */
+.seccion-portales {
+  display: flex;
+  justify-content: center;
+  padding: 40px 20px;
+  background-color: #000000;
+  position: relative;
+}
+
+#login-options {
+  display: flex;
+  gap: 20px;
+}
+
+/* Ocultar menú dinámicamente */
+#login-options.hidden {
+  display: none;
+}
+
+/* Botones de login */
+.login-button,
+.role-button {
+  font-family: 'Merriweather', serif;
+  font-size: 18px;
+  font-weight: bold;
+  background-color: #aa0202;
+  color: #fff;
+  padding: 14px 28px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.login-button:hover,
+.role-button:hover {
+  background-color: #880101;
+}
+
+/* Sección Tarjetas */
+.seccion-tarjetas {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  background-color: #ffffff;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 40px;
+}
+
+.tarjeta {
+  position: relative;
+  width: 200px;
+  height: 250px;
+  border-radius: 8px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  transition: transform 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.tarjeta:hover {
+  transform: translateY(-5px);
+}
+
+.tarjeta h3 {
+  position: relative;
+  color: white;
+  font-size: 26px; /* antes 22px */
+  font-weight: 700;
+  text-shadow: 3px 3px 6px rgba(0,0,0,0.8); /* sombra más fuerte */
+  z-index: 2;
+  text-align: center;
+}
+
+.tarjeta img {
+  display: none; /* Ocultar la imagen porque ahora usamos background-image */
+}
+
+.seccion-footer {
+  width: 100%;
+  background-color: #111;
+  color: #fff;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-family: sans-serif;
+}
+
+.footer-logo {
+  width: 120px;
+  margin-bottom: 20px;
+}
+
+.footer-info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 25px;
+  font-size: 14px;
+  max-width: 1200px;
+  margin-bottom: 20px;
+}
+
+.footer-info span {
+  white-space: nowrap;
+}
+
+.footer-copy {
+  font-size: 13px;
+  color: #ccc;
+}

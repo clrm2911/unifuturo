@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aplica Aquí</title>
+  </head>
+
+  <body>
+    <!DOCTYPE html>
+    <html lang="es">
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Portal Bachillerato</title>
+
+        <!-- Importar Merriweather desde Google Fonts -->
+        <link
+          href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap"
+          rel="stylesheet"
+        />
+
+        <link rel="stylesheet" href="/static/Ingresar/ingresar.css" />
+        <script
+          type="module"
+          src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"
+        ></script>
+        <script
+          nomodule
+          src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"
+        ></script>
+      </head>
+
+      <body>
+        <!-- Encabezado -->
+        <section class="encabezado">
+          <a href="/">
+            <!-- para navegar al inicio uninorte.html -->
+            <img
+              src="/static/Ingresar/imagenes/uni.png"
+              alt="Logo Uninorte"
+              class="logo-identidad"
+            />
+          </a>
+          <h1 class="titulo">UNIVERSIDAD DEL NORTE</h1>
+          <!-- Nav con texto e ícono -->
+          <nav class="log-in">
+            <a href="/login">
+              <span>Ingresar</span>
+              <ion-icon
+                name="person-circle-outline"
+                class="icono-login"
+              ></ion-icon>
+            </a>
+          </nav>
+          <div id="login-options" class="opciones-dinamicas"></div>
+        </section>
+        <!-- titulo -->
+        <section class="seccion-identidad">
+          <div class="identidad-contenido">
+            <h2 class="titulo-identidad">OFICINA DE ADMISIONES DE PREGRADO</h2>
+          </div>
+        </section>
+        <!-- imagen -->
+        <div class="hero-section">
+          <div class="hero-image-container">
+            <img
+              src="/static/Ingresar/imagenes/ingresar.jpg"
+              alt="THERE IS NO PLACE LIKE NEBRASKA"
+            />
+          </div>
+          <div class="hero-text-overlay">
+            <h1>CONVIERTETE EN UN GANADOR</h1>
+          </div>
+        </div>
+        <div class="filtro-nacionalidad">
+          <div class="opciones">
+            <span class="opcion activa" data-target="colombia"
+              >Primer ingreso</span
+            >
+            <span class="opcion" data-target="extranjero">Transferencia</span>
+            <div class="linea-indicador"></div>
+          </div>
+        </div>
+        <!-- Contenedor combinado: Requisitos izquierda + Consejos derecha -->
+        <section class="info-aplicacion">
+          <div class="info-contenido">
+            <!-- Columna izquierda: Requisitos -->
+            <div class="columna-izquierda">
+              <!-- Estudiantes Colombianos -->
+              <div class="requisitos" id="colombia">
+                <h4 class="titulo-checklist">
+                  Lista de verificación de admisión de primer año colombiano
+                </h4>
+                <h3>
+                  <strong>Prepárese para aplicar: Qué reunir</strong><br /><span
+                    >Estudiantes colombianos de primer año</span
+                  >
+                </h3>
+                <p class="intro-texto">
+                  Antes de comenzar su solicitud de admisión, le recomendamos
+                  que recopile la información que se enumera a continuación para
+                  agilizar el proceso de solicitud.
+                </p>
+                <ul>
+                  <li>
+                    <ion-icon name="checkmark-circle-outline"></ion-icon>
+                    <a href="/login" class="link-requisito"
+                      >Diligenciar formulario de solicitud de inscripción</a
+                    >
+                    <span class="texto-duda">
+                      <a
+                        href="/static/Ingresar/tutorial/¡Tu Historia Comienza en Uninorte!.pdf"
+                        target="_blank"
+                        class="link-duda"
+                        >Si tienes dudas, ingresa al tutorial
+                      </a>
+                    </span>
+                  </li>
+
+                  <li>
+                    <ion-icon name="checkmark-circle-outline"></ion-icon>
+                    Documento de identidad
+                  </li>
+                  <li>
+                    <ion-icon name="checkmark-circle-outline"></ion-icon>
+                    Certificados oficiales de notas de los últimos tres años de
+                    bachillerato.
+                  </li>
+                </ul>
+                <div class="info-extra">
+                  <!-- Pago de inscripción -->
+                  <div class="info-box">
+                    <h4>Paga el valor de la inscripción</h4>
+                    <p>
+                      $140.800 pesos, no reembolsables. Aplica tanto para
+                      admitidos como no admitidos.
+                    </p>
+                  </div>
+
+                  <!-- Consultar admisión -->
+                  <div class="info-box">
+                    <h4>Consultar estado de admisión</h4>
+                    <p>
+                      <a href="/login"
+                        >Haz clic aquí para consultar tu proceso</a
+                      >
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Estudiantes Extranjeros -->
+              <div class="requisitos" id="extranjero" style="display: none">
+                <h4 class="titulo-checklist">
+                  Lista de verificación de admisión por transferencia
+                </h4>
+                <h3>
+                  <strong>Prepárese para aplicar: Qué reunir</strong><br /><span
+                    >Estudiantes por transferencia</span
+                  >
+                </h3>
+                <p class="intro-texto">
+                  Si has cursado estudios universitarios y deseas continuar en
+                  Uninorte, prepara los siguientes documentos para iniciar tu
+                  proceso de admisión por transferencia.
+                </p>
+                <ul>
+                  <li>
+                    <ion-icon name="checkmark-circle-outline"></ion-icon>
+                    <a href="/login" class="link-requisito"
+                      >Diligenciar formulario de solicitud de inscripción</a
+                    >
+                    <span class="texto-duda">
+                      <a
+                        href="/static/Ingresar/tutorial/transfer.pdf"
+                        target="_blank"
+                        class="link-duda"
+                        >Si tienes dudas, ingresa al tutorial</a
+                      >
+                    </span>
+                  </li>
+                  <li>
+                    <ion-icon name="checkmark-circle-outline"></ion-icon>
+                    Documento de identidad o pasaporte vigente
+                  </li>
+                  <li>
+                    <ion-icon name="checkmark-circle-outline"></ion-icon>
+                    Certificados académicos traducidos oficialmente al español o
+                    inglés
+                  </li>
+                </ul>
+                <div class="info-extra">
+                  <!-- Pago de inscripción -->
+                  <div class="info-box">
+                    <h4>Paga el valor de la inscripción</h4>
+                    <p>
+                      $140.800 pesos, no reembolsables. Aplica tanto para
+                      admitidos como no admitidos.
+                    </p>
+                  </div>
+
+                  <!-- Consultar admisión -->
+                  <div class="info-box">
+                    <h4>Consultar estado de admisión</h4>
+                    <p>
+                      <a href="/login"
+                        >Haz clic aquí para consultar tu proceso</a
+                      >
+                    </p>
+                  </div>
+
+                  <!-- Homologación si fue aceptado -->
+                  <div class="info-box">
+                    <h4>¿Fuiste admitido y deseas homologar?</h4>
+                    <p><a href="/login">Solicita la homologación aquí</a></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Columna derecha: Advertencia -->
+            <div class="columna-derecha">
+              <div class="consejos-destacados">
+                <ion-icon name="bulb-outline"></ion-icon>
+                <h4>Consejos para una aplicación exitosa</h4>
+                <p>
+                  <strong>Mantente organizado:</strong> Use una aplicación para
+                  tomar notas o un cuaderno físico para realizar un seguimiento
+                  de la información importante como su nombre de usuario.
+                </p>
+                <p>
+                  <strong>Tómate tu tiempo:</strong> Completar su solicitud de
+                  manera completa y precisa es crucial. ¡Cada detalle cuenta!
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <script
+          type="module"
+          src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"
+        ></script>
+        <script
+          nomodule
+          src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"
+        ></script>
+        <section class="seccion-footer">
+          <img
+            src="/static/principal/imagenes/logo.png"
+            alt="Logo U"
+            class="footer-logo"
+          />
+          <div class="footer-info">
+            <span>Kilómetro 5 vía Puerto Colombia</span>
+            <span>Área Metropolitana de Barranquilla</span>
+            <span>Colombia - Suramérica</span>
+            <span>Línea ética</span>
+            <span>Buzón de sugerencias</span>
+            <span>Líneas de apoyo</span>
+            <span>Otros canales</span>
+            <span>Pagos en línea</span>
+            <span>Directorio de redes</span>
+          </div>
+          <div class="footer-copy">
+            <span>Todos los derechos reservados © 2025</span>
+          </div>
+        </section>
+        <script src="/static/Ingresar/ingresar.js"></script>
+      </body>
+    </html>
+  </body>
+</html>

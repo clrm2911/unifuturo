@@ -1,0 +1,210 @@
+/* Agrega esto al final de tu style_admin.css o en un archivo solicitudes.css aparte */
+
+/* Contenedor de solicitudes */
+.solicitudes-container {
+    padding: 2rem;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+    margin: 20px;
+}
+
+/* Tabla de solicitudes */
+.solicitudes-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1.5rem;
+    font-size: 0.95rem;
+}
+
+.solicitudes-table th {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 12px 15px;
+    text-align: left;
+    font-weight: 500;
+    position: sticky;
+    top: 0;
+}
+
+.solicitudes-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: middle;
+}
+
+.solicitudes-table tr:last-child td {
+    border-bottom: none;
+}
+
+.solicitudes-table tr:hover {
+    background-color: #f9f9f9;
+}
+
+/* Estados de solicitud */
+.estado-aprobada {
+    background-color: #d4edda;
+    color: #155724;
+    padding: 5px 10px;
+    border-radius: 12px;
+    font-weight: 500;
+    display: inline-block;
+}
+
+.estado-rechazada {
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 5px 10px;
+    border-radius: 12px;
+    font-weight: 500;
+    display: inline-block;
+}
+
+/* Botones de acción */
+.action-btn {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Merriweather', serif;
+    transition: all 0.2s;
+    font-size: 0.85rem;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.action-btn ion-icon {
+    font-size: 1.1em;
+}
+
+.view-btn {
+    background-color: #2196F3;
+    color: white;
+}
+
+.accept-btn {
+    background-color: #4CAF50;
+    color: white;
+}
+
+.reject-btn {
+    background-color: #f44336;
+    color: white;
+}
+
+.feedback-btn {
+    background-color: #FFC107;
+    color: #000;
+}
+
+/* Formulario inline para botones */
+form[style*="inline"] {
+    display: inline-flex;
+    gap: 8px;
+}
+
+/* Mensaje de error */
+.error-message {
+    background-color: #ffebee;
+    color: #d32f2f;
+    padding: 12px 15px;
+    border-radius: 4px;
+    margin: 1rem 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-left: 4px solid #d32f2f;
+}
+
+.error-message ion-icon {
+    font-size: 1.2rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .solicitudes-container {
+        padding: 1rem;
+        margin: 10px;
+    }
+    
+    .solicitudes-table {
+        display: block;
+        overflow-x: auto;
+    }
+    
+    .action-btn {
+        padding: 6px 8px;
+    }
+    
+    .action-btn span {
+        display: none;
+    }
+}
+
+.form-inline {
+    display: inline-flex;  /* Para alinear botones horizontalmente */
+    gap: 8px;             /* Espacio entre botones */
+    align-items: center;  /* Centra verticalmente */
+}
+
+.action-btn {
+    min-width: 100px;       /* Ancho mínimo para consistencia */
+    justify-content: center; /* Centra texto/icono */
+    transition: all 0.2s;   /* Suaviza efectos hover */
+}
+
+/* Efectos hover específicos */
+.view-btn:hover { background-color: #0b7dda; }      /* Azul más oscuro */
+.accept-btn:hover { background-color: #3e8e41; }    /* Verde más oscuro */
+.reject-btn:hover { background-color: #d32f2f; }    /* Rojo más oscuro */
+.feedback-btn:hover { background-color: #e0a800; }  /* Amarillo más oscuro */
+
+@media (max-width: 768px) {
+    /* Oculta el texto en botones, solo muestra iconos */
+    .action-btn span {
+        display: none;
+    }
+    
+    /* Reduce padding en celdas */
+    .solicitudes-table td, 
+    .solicitudes-table th {
+        padding: 8px 10px;
+    }
+    
+    /* Ajusta el ancho mínimo de botones */
+    .action-btn {
+        min-width: auto;
+        padding: 6px;
+    }
+}
+
+/* Estados (mejor usa clases fijas) */
+.estado-aprobada {
+    background-color: #d4edda;
+    color: #155724;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+}
+
+.estado-rechazada {
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+}
+
+.estado-pendiente {
+    background-color: #fff3cd;
+    color: #856404;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+}

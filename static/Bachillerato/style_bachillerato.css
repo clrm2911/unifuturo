@@ -1,0 +1,324 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+}
+/* Tipografía general */
+body {
+  font-family: "Merriweather", serif;
+  margin: 0;
+  padding: 0;
+  background-color: #f9f9f9;
+}
+
+/* Encabezado */
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* Alinea elementos desde la izquierda */
+  padding: 10px 20px;
+  background-color: #fff9f9;
+  gap: 30px;
+  /* Espacio entre el botón y el título */
+}
+
+.logo-identidad {
+  width: 70px;
+  height: auto;
+  order: 0;
+}
+
+/* Título de la universidad */
+.titulo {
+  flex-grow: 1;
+  text-align: end;
+  font-size: 18px;
+  font-weight: 300;
+  margin: 0;
+}
+
+.log-in a {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: #fff;
+  font-weight: bold;
+  font-size: 16px;
+  background-color: #aa0202;
+  padding: 10px 20px;
+  border-radius: 6px;
+  transition: background-color 0.3s ease;
+  gap: 10px;
+}
+
+.log-in a:hover {
+  background-color: #880101;
+}
+
+.icono-login {
+  font-size: 20px;
+}
+
+.seccion-identidad {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 5px 20px;
+  border-bottom: 1px solid #ddd;
+  background-color: #880101;
+}
+
+.identidad-contenido {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.titulo-identidad {
+  font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+  font-weight: bold;
+  font-size: 30px;
+  color: #fff8f8;
+  margin: 0;
+}
+
+.items {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin: 40px 0;
+  padding: 20px;
+}
+
+.item a {
+  display: inline-block;
+  text-decoration: none;
+  color: white;
+  background-color: #aa0202;
+  padding: 15px 30px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-family: "Merriweather", serif;
+  font-size: 20px;
+  transition: background-color 0.3s ease;
+}
+
+.item a:hover {
+  background-color: #880101;
+}
+
+.separador-rojo {
+  border: none;
+  height: 2px;
+  background-color: #880101;
+  width: 80%;
+}
+
+.calendario {
+  padding: 60px 20px;
+  background-color: #fff;
+  text-align: center;
+}
+
+.titulo-calendario {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 40px;
+  color: #aa0202;
+  font-family: "Merriweather", serif;
+}
+
+.calendario-contenedor {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 30px;
+}
+
+.calendario-item {
+  background-color: #f3f3f3;
+  border-radius: 10px;
+  padding: 20px;
+  width: 280px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease;
+}
+
+.calendario-item:hover {
+  transform: translateY(-5px);
+}
+
+.calendario-item img {
+  max-width: 100%;
+  height: auto;
+  margin-bottom: 15px;
+}
+
+.calendario-item h3 {
+  color: #aa0202;
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+
+.calendario-item p {
+  font-size: 15px;
+  color: #333;
+}
+
+/* Sección de imagen */
+.hero-section {
+  position: relative;
+  width: 100%;
+  height: 420px;
+  /* Ajusta el tamaño del contenedor */
+  overflow: hidden;
+  background-color: #000;
+  /* Fondo de respaldo */
+}
+
+.hero-image-container {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.hero-image-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+.icon {
+  display: block;
+  font-size: 48px;
+  color: #aa0202;
+  margin-bottom: 15px;
+}
+
+/* Overlay del título */
+.hero-text-overlay {
+  position: absolute;
+  bottom: 20px;
+  /* Título al fondo */
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  background: none;
+}
+
+.hero-text-overlay h1 {
+  color: white;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 80px;
+  margin: 0;
+  text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.7);
+  font-family: "High School", sans-serif;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: "High School";
+  src: url("/static/Bachillerato/imagenes/High-School.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+.becas-financiacion {
+  padding: 60px 20px;
+  background-color: #f9f9f9;
+  text-align: center;
+}
+
+.titulo-becas {
+  font-size: 32px;
+  color: #aa0202;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+.descripcion-becas {
+  font-size: 18px;
+  max-width: 800px;
+  margin: 0 auto 40px;
+  color: #555;
+}
+
+.recursos-becas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 30px;
+}
+
+.recursos-item {
+  background-color: #fff;
+  padding: 30px 20px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.recursos-item h3 {
+  font-size: 20px;
+  color: #aa0202;
+  margin: 15px 0 10px;
+}
+
+.recursos-item p {
+  font-size: 16px;
+  color: #444;
+}
+
+.icono-beca {
+  font-size: 40px;
+  color: #aa0202;
+  display: inline-block;
+  margin-bottom: 10px;
+}
+
+.seccion-footer {
+  width: 100%;
+  background-color: #111;
+  color: #fff;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-family: sans-serif;
+}
+
+.footer-logo {
+  width: 120px;
+  margin-bottom: 20px;
+}
+
+.footer-info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 25px;
+  font-size: 14px;
+  max-width: 1200px;
+  margin-bottom: 20px;
+}
+
+.footer-info span {
+  white-space: nowrap;
+}
+
+.footer-copy {
+  font-size: 13px;
+  color: #ccc;
+}

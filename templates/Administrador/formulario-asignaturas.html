@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ accion }} Asignatura - Panel Administrativo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/Administrador/Dashboard/dashboard.css">
+    <link rel="stylesheet" href="/static/Administrador/Asignaturas/asignaturas.css">
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <div class="admin-container">
+        {% include 'Administrador/sidebar.html' %}
+        
+        <main class="admin-content">
+            <header class="content-header">
+                <div class="user-info">
+                    <span>Bienvenido, <strong>{{ admin.nombre }}</strong></span>
+                    <a href="/administrador/logout" class="logout-btn">
+                        <ion-icon name="log-out-outline"></ion-icon>
+                    </a>
+                </div>
+            </header>
+
+            <section class="form-asignatura-container">
+                <div class="form-header">
+                    <h1>{{ accion }} Asignatura</h1>
+                    {% if error %}
+                    <div class="alert alert-danger">
+                        <ion-icon name="alert-circle-outline"></ion-icon>
+                        {{ error }}
+                    </div>
+                    {% endif %}
+                    <div id="error-message" style="display: none; margin: 15px 0; padding: 10px; 
+                         background-color: #ffebee; color: #c62828; border-left: 4px solid #c62828;">
+                    </div>
+                </div>
+                
+                <form class="asignatura-form" action="/administrador/asignaturas/guardar" method="post">
+                    {% if asignatura %}
+                    <input type="hidden" name="id_as" value="{{ asignatura[0] }}">
+                    {% else %}
+                    <input type="hidden" name="es_nuevo" value="1">
+                    {% endif %}
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="id_pro">Programa</label>
+                            <select id="id_pro" name="id_pro" required>
+                                <option value="">Seleccione un programa</option>
+                                {% for programa in programas %}
+                                <option value="{{ programa[0] }}" 
+                                    {% if asignatura and programa[0] == asignatura[1] %}selected{% endif %}>
+                                    {{ programa[1] }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="semestre">Semestre</label>
+                            <input type="number" id="semestre" name="semestre" 
+                                   value="{{ asignatura[2] if asignatura else '' }}" 
+                                   min="1" max="20" required>
+                        </div>
+                        
+                        <div class="form-group span-2">
+                            <label for="nombre">Nombre de la Asignatura</label>
+                            <input type="text" id="nombre" name="nombre" 
+                                   value="{{ asignatura[3] if asignatura else '' }}" 
+                                   placeholder="Ej: Matemáticas Avanzadas" required>
+                        </div>
+                        
+                        <div class="form-group span-2">
+                            <label for="descripcion">Descripción</label>
+                            <textarea id="descripcion" name="descripcion" 
+                                      placeholder="Descripción detallada de la asignatura...">{{ asignatura[4] if asignatura else '' }}</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-footer">
+                        <button type="submit" class="btn btn-primary">
+                            <ion-icon name="save-outline"></ion-icon> Guardar
+                        </button>
+                        <a href="/administrador/asignaturas" class="btn btn-secondary">
+                            <ion-icon name="close-outline"></ion-icon> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+<script>
+$(document).ready(function() {
+    // Envío del formulario con validación
+    $('.asignatura-form').submit(function(e) {
+        e.preventDefault();
+        
+        // Validación básica
+        const nombre = $('#nombre').val().trim();
+        const id_pro = $('#id_pro').val();
+        
+        if (!id_pro) {
+            mostrarError('Debe seleccionar un programa');
+            return;
+        }
+        
+        if (!nombre) {
+            mostrarError('El nombre de la asignatura es obligatorio');
+            return;
+        }
+
+        // Deshabilitar botón
+        $('button[type="submit"]').prop('disabled', true);
+
+        // Envío AJAX
+        $.ajax({
+            url: $(this).attr('action'),
+            method: 'POST',
+            data: $(this).serialize(),
+            dataType: 'json',
+            success: function(response) {
+                if (response.success) {
+                    window.location.href = response.redirect || '/administrador/asignaturas';
+                } else {
+                    mostrarError(response.message);
+                    $('button[type="submit"]').prop('disabled', false);
+                }
+            },
+            error: function(xhr) {
+                const errorMsg = xhr.responseJSON?.message || 
+                                'Error en el servidor. Intente nuevamente.';
+                mostrarError(errorMsg);
+                $('button[type="submit"]').prop('disabled', false);
+            }
+        });
+    });
+
+    // Función para mostrar errores
+    function mostrarError(mensaje) {
+        $('#error-message').html(`
+            <ion-icon name="alert-circle-outline"></ion-icon>
+            ${mensaje}
+        `).slideDown();
+    }
+});
+</script>
+</body>
+</html>

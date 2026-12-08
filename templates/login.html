@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login</title>
+    <link rel="stylesheet" href="/static/login/log.css" />
+    <!-- Importar Merriweather desde Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body data-active-form="{{ active_form | default('login') }}">
+    <div class="main-box">
+      <div class="login-container">
+        <div class="left-info">
+          <h1 class="titulo-uninorte">Inscripciones Uninorte</h1>
+          <p class="descripcion-uninorte">
+            Accede a la plataforma para continuar tu proceso de inscripción a
+            los programas de pregrado.
+          </p>
+          <img
+            src="/static/login/imagenes/4893580.png"
+            alt="Gorro de graduación"
+            class="imagen-gorro"
+          />
+        </div>
+      </div>
+
+      <div class="wrass {% if mensaje %}register-expanded{% endif %}">
+        <span class="icon-close">
+          <ion-icon name="close-outline"></ion-icon>
+        </span>
+        <div class="form-box login">
+          {% if mensaje_error %}
+          <div id="toast" class="toast">{{ mensaje_error }}</div>
+          {% endif %}
+          <h2>Inscripción</h2>
+          <form action="/login" method="POST">
+            <div class="input-box">
+              <span class="icon"
+                ><ion-icon name="person-outline"></ion-icon
+              ></span>
+              <input type="text" name="usuario" required />
+              <label>Usuario</label>
+            </div>
+            <div class="input-box">
+              <span class="icon"
+                ><ion-icon name="lock-closed-outline"></ion-icon
+              ></span>
+              <input type="password" name="contrasena" required />
+              <label>Contraseña</label>
+            </div>
+            <!-- Mensaje tipo toast -->
+
+            <button type="submit" name="form_type" value="login" class="btn">
+              Ingresar
+            </button>
+            <div class="login-register">
+              <p>
+                ¿No tienes cuenta?<a href="#" class="register-link"
+                  >Registrar</a
+                >
+              </p>
+            </div>
+          </form>
+        </div>
+        <div
+          class="form-box register {% if mensaje %}register-expanded{% endif %}"
+        >
+          <h2>Registrar</h2>
+          {% if mensaje %}
+          <p class="input-error">{{ mensaje }}</p>
+          {% endif %}
+          <form action="/login" method="POST">
+            <div class="input-box">
+              <span class="icon"
+                ><ion-icon name="person-outline"></ion-icon
+              ></span>
+              <input type="text" name="usuario1" required />
+              <label>Usuario</label>
+            </div>
+            <div class="input-box">
+              <span class="icon"
+                ><ion-icon name="lock-closed-outline"></ion-icon
+              ></span>
+              <input type="password" name="contrasena1" required />
+              <label>Contraseña</label>
+            </div>
+            <div class="input-box">
+              <span class="icon"
+                ><ion-icon name="lock-closed-outline"></ion-icon
+              ></span>
+              <input type="password" name="contrasena2" required />
+              <label>Verificar Contraseña</label>
+            </div>
+            <div class="remember-forgot">
+              <label
+                ><input type="checkbox" required />He leido, acepto los terminos
+                y condiciones</label
+              >
+            </div>
+            <div class="graduation-options">
+              <label class="radio-option">
+                <input
+                  type="radio"
+                  name="graduation_place"
+                  value="Primer ingreso"
+                  required
+                />
+                Primer ingreso
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="graduation_place" value="Transferencia" />
+                Transferencia
+              </label>
+            </div>
+            <button type="submit" name="form_type" value="register" class="btn">
+              Registrar
+            </button>
+            <div class="login-register">
+              <p>
+                ¿Ya tienes cuenta?<a href="#" class="login-link">Ingresar</a>
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <script
+      type="module"
+      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"
+    ></script>
+    <script
+      nomodule
+      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"
+    ></script>
+    <script src="/static/login/log.js"></script>
+  </body>
+</html>

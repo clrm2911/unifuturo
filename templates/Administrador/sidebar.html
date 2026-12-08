@@ -1,0 +1,30 @@
+<aside class="admin-sidebar">
+    <div class="sidebar-header">
+        <img src="/static/Ingresar/imagenes/uni.png" alt="Logo Admin" class="admin-logo">
+        <h2>Panel de Control</h2>
+    </div>
+
+    <nav class="admin-menu">
+        <a href="/administrador/dashboard" class="menu-item {% if active_page == 'dashboard' %}active{% endif %}">
+            <ion-icon name="speedometer-outline"></ion-icon>
+            <span>Dashboard</span>
+        </a>
+        <a href="/administrador/solicitudes" class="menu-item {% if active_page == 'solicitudes' %}active{% endif %}">
+            <ion-icon name="document-text-outline"></ion-icon>
+            <span>Solicitudes</span>
+        </a>
+        <a href="/administrador/programas" class="menu-item {% if active_page == 'programas' %}active{% endif %}">
+            <ion-icon name="library-outline"></ion-icon>
+            <span>Programas</span>
+        </a>
+        <a href="/administrador/asignaturas" class="menu-item {% if active_page == 'asignaturas' %}active{% endif %}">
+            <ion-icon name="people-outline"></ion-icon>
+            <span>Asignaturas</span>
+        </a>
+        <a href="/administrador/homologaciones" class="menu-item {% if active_page == 'homologaciones' %}active{% endif %}">
+            <ion-icon name="settings-outline"></ion-icon>
+            <span>Homologaciones</span>
+        </a>
+    </nav>
+
+</aside>

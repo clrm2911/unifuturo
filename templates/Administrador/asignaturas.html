@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asignaturas - Panel Administrativo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/Administrador/Dashboard/dashboard.css">
+    <link rel="stylesheet" href="/static/Administrador/Asignaturas/asignaturas.css">
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+</head>
+<body>
+    <div class="admin-container">
+        {% include 'Administrador/sidebar.html' %}
+        
+        <main class="admin-content">
+            <header class="content-header">
+                <div class="user-info">
+                    <span>Bienvenido, <strong>{{ admin.nombre }}</strong></span>
+                    <a href="/administrador/logout" class="logout-btn">
+                        <ion-icon name="log-out-outline"></ion-icon>
+                    </a>
+                </div>
+            </header>
+
+            <section class="asignaturas-container">
+                <div class="section-header">
+                    <h1>Gestión de Asignaturas</h1>
+                    <a href="/administrador/asignaturas/nuevo" class="btn btn-success">
+                        <ion-icon name="add-outline"></ion-icon>
+                        Añadir Asignatura
+                    </a>
+                </div>
+                
+                {% if error %}
+                <div class="alert alert-danger">
+                    <ion-icon name="alert-circle-outline"></ion-icon>
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                <div class="table-container">
+                    <table class="asignaturas-table">
+                        <thead>
+                            <tr>
+                                <th>Asignatura</th>
+                                <th>Programa</th>
+                                <th>Semestre</th>
+                                <th>Descripción</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for asignatura in asignaturas %}
+                            <tr>
+                                <td>{{ asignatura[4] }}</td>  <!-- nom -->
+                                <td>{{ asignatura[2] }}</td>  <!-- programa -->
+                                <td>{{ asignatura[3] }}</td>  <!-- semestre -->
+                                <td class="truncate">{{ asignatura[5] }}</td>  <!-- descripcion -->
+                                <td>
+                                    <div class="btn-group">
+                                        <a href="/administrador/asignaturas/editar/{{ asignatura[0] }}/{{ asignatura[1] }}" class="btn btn-edit btn-sm">
+                                            <ion-icon name="pencil-outline"></ion-icon>
+                                            <span class="btn-text">Editar</span>
+                                        </a>
+                                        <form class="form-inline" action="/administrador/asignaturas/eliminar/{{ asignatura[0] }}/{{ asignatura[1] }}" method="post">
+                                            <button type="submit" class="btn btn-delete btn-sm" onclick="return confirm('¿Estás seguro de eliminar esta asignatura?')">
+                                                <ion-icon name="trash-outline"></ion-icon>
+                                                <span class="btn-text">Eliminar</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ accion }} Programa - Panel Administrativo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/Administrador/Dashboard/dashboard.css">
+    <link rel="stylesheet" href="/static/Administrador/Programas/programas.css">
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <div class="admin-container">
+        {% include 'Administrador/sidebar.html' %}
+        
+        <main class="admin-content">
+            <header class="content-header">
+                <div class="user-info">
+                    <span>Bienvenido, <strong>{{ admin.nombre }}</strong></span>
+                    <a href="/administrador/logout" class="logout-btn">
+                        <ion-icon name="log-out-outline"></ion-icon>
+                    </a>
+                </div>
+            </header>
+
+            <section class="form-programa-container">
+                <div class="form-header">
+                    <h1>{{ accion }} Programa</h1>
+                    <div class="form-tabs">
+                        <button type="button" class="tab-btn active" data-tab="atributos">Atributos</button>
+                        <button type="button" class="tab-btn" data-tab="requisitos">Requisitos</button>
+                    </div>
+                    {% if error %}
+                    <div class="alert alert-danger">
+                        <ion-icon name="alert-circle-outline"></ion-icon>
+                        {{ error }}
+                    </div>
+                    {% endif %}
+                    <div id="error-message" style="display: none; margin: 15px 0; padding: 10px; 
+                         background-color: #ffebee; color: #c62828; border-left: 4px solid #c62828;">
+                    </div>
+                </div>
+                
+                <form class="programa-form" action="/administrador/programas/guardar" method="post">
+                    {% if programa %}
+                    <input type="hidden" name="id_pro" value="{{ programa[0] }}">
+                    {% else %}
+                    
+                    <!-- Sección Atributos -->
+                    <div id="atributos-tab" class="tab-content active">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="id_pro">ID del Programa</label>
+                                <input type="number" id="id_pro" name="id_pro" 
+                                        value="{{ programa[0] if programa else '' }}"
+                                        min="1" required>
+                            </div>
+                            <input type="hidden" name="es_nuevo" value="1">
+                            {% endif %}
+                            <div class="form-group">
+                                <label for="nombre">Nombre del Programa</label>
+                                <input type="text" id="nombre" name="nombre" 
+                                       value="{{ programa[1] if programa else '' }}" 
+                                       placeholder="Ej: Maestría en Educación" required>
+                            </div>
+                            
+                            <div class="form-group span-2">
+                                <label for="descripcion">Descripción</label>
+                                <textarea id="descripcion" name="descripcion" 
+                                          placeholder="Descripción detallada del programa..." 
+                                          required>{{ programa[2] if programa else '' }}</textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="nro_semestres">Duración (Semestres)</label>
+                                <input type="number" id="nro_semestres" name="nro_semestres" 
+                                       value="{{ programa[3] if programa else '' }}" 
+                                       min="1" max="20" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="costo_ins">Costo de Inscripción</label>
+                                <div class="input-money">
+                                    <span class="currency">$</span>
+                                    <input type="number" id="costo_ins" name="costo_ins" 
+                                           value="{{ programa[4] if programa else '' }}" 
+                                           min="0" step="0.01" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="costo_pro">Costo Matrícula</label>
+                                <div class="input-money">
+                                    <span class="currency">$</span>
+                                    <input type="number" id="costo_pro" name="costo_pro" 
+                                           value="{{ programa[5] if programa else '' }}" 
+                                           min="0" step="0.01" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sección Requisitos -->
+                    <div id="requisitos-tab" class="tab-content">
+                        <div class="requisitos-container">
+                            <div class="requisitos-header">
+                                <h3>Requisitos del Programa</h3>
+                                <button type="button" id="agregar-requisito" class="btn btn-sm btn-success">
+                                    <ion-icon name="add-outline"></ion-icon> Agregar Requisito
+                                </button>
+                            </div>
+                            
+                            <div id="lista-requisitos">
+                                <!-- Los requisitos existentes se cargarán aquí -->
+                                {% if programa %}
+                                    {% for requisito in requisitos_programa %}
+                                    <div class="requisito-item">
+                                        <input type="hidden" name="requisito_id[]" value="{{ requisito[0] }}">
+                                        <select name="requisito_tipo[]" class="requisito-tipo" required>
+                                            <option value="documento" {% if requisito[2] == 'documento' %}selected{% endif %}>Documento</option>
+                                            <option value="info personal" {% if requisito[2] == 'info personal' %}selected{% endif %}>Información Personal</option>
+                                        </select>
+                                        <input type="text" name="requisito_nombre[]" value="{{ requisito[3] }}" placeholder="Nombre" required>
+                                        <textarea name="requisito_descripcion[]" placeholder="Descripción">{{ requisito[4] }}</textarea>
+                                        <select name="requisito_obligatorio[]">
+                                            <option value="Si" {% if requisito[5] == 'Si' %}selected{% endif %}>Obligatorio</option>
+                                            <option value="No" {% if requisito[5] == 'No' %}selected{% endif %}>Opcional</option>
+                                        </select>
+                                        <button type="button" class="btn btn-danger btn-sm eliminar-requisito">
+                                            <ion-icon name="trash-outline"></ion-icon>
+                                        </button>
+                                    </div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-footer">
+                        <button type="submit" class="btn btn-primary">
+                            <ion-icon name="save-outline"></ion-icon> Guardar
+                        </button>
+                        <a href="/administrador/programas" class="btn btn-secondary">
+                            <ion-icon name="close-outline"></ion-icon> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <!-- Plantilla para nuevos requisitos (hidden) -->
+    <div id="plantilla-requisito" style="display: none;">
+        <div class="requisito-item">
+            <input type="hidden" name="requisito_id[]" value="nuevo">
+            <select name="requisito_tipo[]" class="requisito-tipo" required>
+                <option value="documento">Documento</option>
+                <option value="info personal">Información Personal</option>
+            </select>
+            <input type="text" name="requisito_nombre[]" placeholder="Nombre" required>
+            <textarea name="requisito_descripcion[]" placeholder="Descripción"></textarea>
+            <select name="requisito_obligatorio[]">
+                <option value="Si">Obligatorio</option>
+                <option value="No">Opcional</option>
+            </select>
+            <button type="button" class="btn btn-danger btn-sm eliminar-requisito">
+                <ion-icon name="trash-outline"></ion-icon>
+            </button>
+        </div>
+    </div>
+
+<script>
+$(document).ready(function() {
+    // Manejo de pestañas (tu código existente)
+    $('.tab-btn').click(function() {
+        $('.tab-btn').removeClass('active');
+        $(this).addClass('active');
+        $('.tab-content').removeClass('active');
+        $('#' + $(this).data('tab') + '-tab').addClass('active');
+    });
+
+    // Envío del formulario con validación
+    $('.programa-form').submit(function(e) {
+        e.preventDefault();
+        
+        // Validación básica
+        const nombre = $('#nombre').val().trim();
+        const id_pro = $('#id_pro').val();
+        if ($('[name="es_nuevo"]').length) {
+            if (!id_pro || isNaN(id_pro) || parseInt(id_pro) <= 0) {
+                mostrarError('Por favor ingrese un ID válido (número positivo) para el nuevo programa');
+                return;
+            }
+        }
+        
+        if (!nombre) {
+            mostrarError('El nombre del programa es obligatorio');
+            return;
+        }
+        
+        if (!id_pro && !$('[name="es_nuevo"]').length) {
+            mostrarError('El ID del programa es requerido');
+            return;
+        }
+
+        // Deshabilitar botón
+        $('button[type="submit"]').prop('disabled', true);
+
+        // Envío AJAX
+        $.ajax({
+            url: $(this).attr('action'),
+            method: 'POST',
+            data: $(this).serialize(),
+            dataType: 'json',
+            success: function(response) {
+                if (response.success) {
+                    window.location.href = response.redirect || '/administrador/programas';
+                } else {
+                    mostrarError(response.message);
+                    $('button[type="submit"]').prop('disabled', false);
+                }
+            },
+            error: function(xhr) {
+                const errorMsg = xhr.responseJSON?.message || 
+                                'Error en el servidor. Intente nuevamente.';
+                mostrarError(errorMsg);
+                $('button[type="submit"]').prop('disabled', false);
+            }
+        });
+    });
+
+    // Función para mostrar errores
+    function mostrarError(mensaje) {
+        $('#error-message').html(`
+            <div class="alert alert-danger">
+                <ion-icon name="alert-circle-outline"></ion-icon>
+                ${mensaje}
+            </div>
+        `).slideDown();
+    }
+
+    // Validación en tiempo real del nombre
+    $('#nombre').on('blur', function() {
+        const nombre = $(this).val().trim();
+        const id_pro = $('#id_pro').val();
+        
+        if (nombre.length < 3) return;
+        
+        $.get('/administrador/programas/verificar-nombre', {
+            nombre: nombre,
+            id_pro: id_pro || 0
+        }).done(function(response) {
+            if (!response.disponible) {
+                mostrarError(response.message);
+            } else {
+                $('#error-message').slideUp();
+            }
+        });
+    });
+
+    // Tu código existente para agregar/eliminar requisitos
+    $('#agregar-requisito').click(function() {
+        $('#lista-requisitos').append($('#plantilla-requisito').html());
+    });
+    
+    $(document).on('click', '.eliminar-requisito', function() {
+        $(this).closest('.requisito-item').remove();
+    });
+});
+</script>
+</body>
+</html>

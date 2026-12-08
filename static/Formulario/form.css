@@ -1,0 +1,743 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Merriweather', serif;
+    background-color: #f5f5f5;
+}
+
+.container {
+    display: flex;
+    height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 250px;
+    background-color:#ffffff;
+    color: rgb(0, 0, 0);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 40px;
+    padding-bottom: 20px;
+    position: sticky;
+    top: 0;
+    box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.logo {
+    width: 100px;
+    margin-bottom: 40px;
+}
+
+.logo img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.menu {
+    width: 100%;
+}
+
+.menu ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.menu-item {
+    padding: 15px 25px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.menu-item ion-icon {
+    font-size: 1.2em;
+}
+
+.menu-item:hover,
+.menu-item.active {
+    background-color:#880101 ;
+    color:#f5f5f5;
+}
+
+/* Content */
+.content {
+    flex: 1;
+    padding: 40px;
+    background-color: #ffffff;
+    overflow-y: auto;
+    max-height: 100vh;
+}
+
+.content-section {
+    display: none;
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out;
+    padding-top: 0; /* Asegúrate de que no haya margen/padding inesperado */
+    align-items: flex-start;
+    justify-content: flex-start;
+    height: auto;
+}
+
+.content-section.active {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+}
+.logout {
+    margin-top: auto;
+    padding: 20px 0;
+    width: 100%;
+    text-align: center;
+}
+
+.logout a {
+    color: rgb(0, 0, 0);
+    text-decoration: none;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+    transition: background 0.3s;
+}
+
+.logout a:hover {
+    background-color:#880101;
+    cursor: pointer;
+    color: #ffffff;
+}
+
+/* Contenedor centrado para el mensaje en inicio */
+#inicio.active {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: calc(100vh - 80px); /* Centrado vertical, ajustado por padding del .content */
+    text-align: center;
+    padding: 20px;
+}
+
+
+
+
+
+/* Título grande y destacado */
+#inicio h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+    letter-spacing: 1.5px;
+}
+
+/* Texto debajo del título */
+#inicio p {
+    font-size: 1.1rem;
+    color: #555;
+}
+
+/* Estilo para el enlace "Ingresa al programa..." dentro de inicio */
+#inicio a#link-programas {
+    color: #30475e;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+#inicio a#link-programas:hover {
+    color: #162938;
+}
+.program-header {
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+.program-header h1 {
+    font-size: 1.8rem;
+    color: #162938;
+    margin-bottom: 5px;
+}
+
+.program-header hr {
+    border: none;
+    height: 2px;
+    background-color: #880101;
+    width: 100%;
+    max-width: 300px;
+    margin: 0;
+}
+
+.program-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.program-card {
+    width: 300px;
+    height: 220px;
+    background-color: #880101; /* fondo rojo */
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+
+.program-info {
+    position: absolute;
+    bottom: 0;
+    background: rgba(255,255,255,0.92);
+    width: 100%;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+.program-info h2 {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #162938;
+    margin: 0 0 5px;
+}
+
+.program-info p {
+    margin: 4px 0;
+    font-size: 0.95rem;
+    color: #333;
+}
+
+.aplicar-btn {
+    margin-top: 10px;
+    padding: 8px 12px;
+    background-color: #880101;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.aplicar-btn:hover {
+    background-color: #a01313;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+form button[type="submit"] {
+    background-color: #880101;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+form button[type="submit"]:hover {
+    background-color: #a01313;
+}
+
+button.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    color: white;
+    display: inline-block;
+    margin-top: 15px;
+}
+
+button.btn-primary {
+    background-color: #880101;
+}
+
+button.btn-primary:hover {
+    background-color: #a01313;
+}
+
+button.btn-secondary {
+    background-color: #555555;
+}
+
+button.btn-secondary:hover {
+    background-color: #333333;
+}
+
+.spinner-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.7);
+    z-index: 9999;
+}
+
+.spinner {
+    border: 8px solid #f3f3f3;
+    border-top: 8px solid #880101;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+/* Botón anexar más estilizado */
+#btn-anexar {
+    background-color: grey;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: not-allowed;
+    font-weight: 700;
+    transition: background-color 0.3s ease, cursor 0.3s ease;
+}
+
+#btn-anexar.btn-primary {
+    background-color: #880101;
+    cursor: pointer;
+}
+
+#btn-anexar.btn-primary:hover {
+    background-color: #a01313;
+}
+
+/* Contenedor formulario anexos */
+#formulario-anexos {
+    margin-top: 30px;
+    background-color: #f9f9f9;
+    border: 2px solid #880101;
+    border-radius: 8px;
+    padding: 20px;
+    display: none;
+}
+
+/* Botón adjuntar dentro de la tabla */
+.btn-anexar-doc {
+    background-color: #880101;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+}
+
+.btn-anexar-doc:hover {
+    background-color: #a01313;
+}
+
+/* Mejorar estilo de ventana adjunto para que sea pequeña y centrada */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+}
+
+.modal {
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    max-width: 400px;
+    width: 90%;
+    border: 2px solid #880101;
+}
+
+
+/* Aplica a la tabla */
+#tabla-documentos {
+    width: 100%;
+    max-width: none;
+    min-width: 900px;
+    margin: 0 auto;
+    border-collapse: collapse;
+    font-size: 16px;
+}
+
+/* Estilo visual mejorado */
+#tabla-documentos th,
+#tabla-documentos td {
+    padding: 12px 24px;
+    border: 1px solid #ccc;
+    text-align: left;
+}
+
+/* Aplica al contenedor */
+#formulario-anexos {
+    width: 100%;
+    padding: 0 20px;
+    box-sizing: border-box;
+}
+
+.btn-adjuntar {
+    background-color: #880101;
+    color: white;
+    padding: 6px 14px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: background-color 0.3s, transform 0.2s;
+}
+
+.btn-adjuntar:hover {
+    background-color: #a01313;
+    transform: scale(1.05);
+}
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.modal-content h2 {
+    margin-top: 0;
+    color:#880101;
+}
+
+.modal-content button {
+    margin-top: 20px;
+}
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background-color: white;
+    padding: 30px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.modal-content h2 {
+    margin-top: 0;
+}
+
+.requisitos-box {
+    background-color: #f9f9f9;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    margin-bottom: 20px;
+}
+
+.proceso-pago-header {
+  margin-bottom: 10px;
+}
+
+.proceso-pago-header h1 {
+  font-family: 'Merriweather', serif;
+  font-weight: 700;
+  color: #162938;
+  margin-bottom: 5px;
+}
+
+.linea-roja {
+  border: none;
+  height: 3px;
+  background-color: #cc0000;
+  width: 100px;
+  margin: 0 0 20px 0;
+}
+
+#lista-formularios {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.formulario-pago {
+  margin-top: 30px;
+  display: flex;
+  justify-content: center;
+}
+
+.cuadro-pago {
+  background: #fff;
+  padding: 25px 30px;
+  width: 350px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+  text-align: center;
+  font-family: 'Merriweather', serif;
+}
+
+.cuadro-pago h2 {
+  font-weight: 700;
+  color: #162938;
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.valor-pago {
+  font-size: 1.1rem;
+  margin-bottom: 25px;
+  color: #333;
+}
+
+.pago-simulado label {
+  display: block;
+  text-align: left;
+  margin-bottom: 5px;
+  font-weight: 600;
+  color: #162938;
+}
+
+.pago-simulado input {
+  width: 100%;
+  padding: 8px 10px;
+  margin-bottom: 15px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 1rem;
+}
+
+.pago-simulado button {
+  width: 100%;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.pago-simulado button:disabled {
+  background-color: #999;
+  cursor: not-allowed;
+}
+
+/* 📌 Contenedor general de solicitudes */
+#solicitudes {
+  padding: 40px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* 📌 Título centrado */
+#solicitudes h2 {
+  text-align: center;
+  color: #162938;
+  margin-bottom: 20px;
+}
+
+/* 📌 Caja de la tabla */
+.solicitudes-box {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  padding: 30px;
+  overflow-x: auto;
+}
+
+/* 📌 Tabla */
+.solicitudes-box table {
+  width: 100%;
+  border-collapse: collapse;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* 📌 Encabezado */
+.solicitudes-box thead {
+  background-color: #f4f4f4;
+}
+
+.solicitudes-box th,
+.solicitudes-box td {
+  padding: 15px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+/* 📌 Última fila sin borde extra */
+.solicitudes-box tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* 📌 Filas al pasar el mouse */
+.solicitudes-box tbody tr:hover {
+  background-color: #fafafa;
+}
+
+/* 📌 Colores de estado */
+.estado {
+  font-weight: bold;
+}
+
+.estado.en-revision {
+  color: orange;
+}
+
+.estado.aceptado {
+  color: green;
+}
+
+.estado.rechazado {
+  color: red;
+}
+
+.content-section {
+  display: none;
+}
+
+.content-section.active {
+  display: block;
+}
+.estado.aceptado {
+  color: green;
+  font-weight: bold;
+}
+.estado.rechazado {
+  color: red;
+  font-weight: bold;
+}
+.estado.en-revision {
+  color: orange;
+  font-weight: bold;
+}
+
+#modal-homologar,
+#modal-ver-homologaciones {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 40px 20px;
+  max-width: 800px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  border: none !important;
+}
+
+/* Agrega estas reglas para forzar el color rojo al botón de cerrar */
+.btn.btn-danger {
+  background-color: #880101 !important; /* Rojo de Bootstrap */
+  border-color: #880101 !important; /* Borde rojo */
+  color: #fff !important; /* Texto blanco */
+}
+
+.btn.btn-danger:hover {
+  background-color: #a01313 !important; /* Rojo más oscuro al pasar el ratón */
+  border-color: #a01313!important;
+}
+
+/* Clases de Bootstrap para un diseño responsivo y limpio */
+/* Ya están en el HTML, pero es bueno recordarlas */
+.form-label {
+  display: block; /* Asegura que la etiqueta ocupe su propia línea */
+  margin-bottom: 0.5rem; /* Espacio debajo de la etiqueta */
+}
+
+.form-control,
+.form-select {
+  display: block;
+  width: 100%;
+  padding: 0.375rem 0.75rem;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #212529;
+  background-color: #fff;
+  background-clip: padding-box;
+  border: 1px solid #ced4da;
+  appearance: none;
+  border-radius: 0.25rem;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.modal-header {
+  padding: 1rem 1rem;
+  border-bottom: 1px solid #dee2e6;
+  border-top-left-radius: calc(0.5rem - 1px);
+  border-top-right-radius: calc(0.5rem - 1px);
+}
+
+.modal-body {
+  padding: 1rem;
+}
+
+.modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0.75rem;
+  border-top: 1px solid #dee2e6;
+  border-bottom-right-radius: calc(0.5rem - 1px);
+  border-bottom-left-radius: calc(0.5rem - 1px);
+}
