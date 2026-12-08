@@ -172,3 +172,24 @@ class T6SinDuplicados(unittest.TestCase):
             sql = (f"SELECT COUNT(*) FROM {tabla} WHERE id_ins IN (SELECT s.id_ins FROM solicitud s "
                    "JOIN usuario u ON u.id_usuario=s.id_usuario WHERE u.nombre='dupT6')")
             self.assertEqual(db(sql)[0][0], 1, tabla)
+
+
+class T8ErroresDelServidor(unittest.TestCase):
+    def existe(self, c, programa):
+        r = c.get('/verificar_solicitud', query_string={'programa': programa})
+        self.assertEqual(r.status_code, 200, r.get_json())
+        return r.get_json()['existe']
+
+    def test_verificar_solicitud(self):
+        nuevo, juan = cliente(), cliente()
+        register(nuevo, 'nuevoT8')
+        login_student(juan, 'Juan')
+        self.assertFalse(self.existe(nuevo, 'Ingeniería civil'))
+        self.assertTrue(self.existe(juan, 'Ingeniería de Sistemas'))
+        self.assertFalse(self.existe(juan, 'No existe'))
+
+    def test_solicitudes_usuario(self):
+        c = cliente()
+        login_student(c, 'Carlos')
+        self.assertEqual(c.get('/solicitudes_usuario').get_json(),
+                         [{'nombrePrograma': 'Ingeniería industrial', 'pagado': True}])

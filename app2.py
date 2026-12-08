@@ -493,9 +493,10 @@ def solicitudes_usuario():
     conexion = obtener_conexion()
     cursor = conexion.cursor()
     cursor.execute("""
-        SELECT p.nombre, s.estado_pago
+        SELECT p.nombre, pg.estado_pago
         FROM solicitud s
         JOIN programa p ON s.id_pro = p.id_pro
+        LEFT JOIN pago pg ON pg.id_ins = s.id_ins
         WHERE s.id_usuario = :id
     """, {"id": session.get('user_id')})
     
@@ -503,7 +504,7 @@ def solicitudes_usuario():
     cursor.close()
     conexion.close()
 
-    solicitudes = [{"nombrePrograma": row[0], "pagado": row[1] == 1} for row in resultado]
+    solicitudes = [{"nombrePrograma": row[0], "pagado": row[1] == 'Pagado'} for row in resultado]
     return jsonify(solicitudes)
 
 # AQUI COMIENZA LO DEL FORMULARIO
@@ -1359,14 +1360,8 @@ def verificar_solicitud():
         cursor.execute("SELECT id_pro FROM programa WHERE nombre = :nombre_programa", 
                       {"nombre_programa": nombre_programa})
         prog = cursor.fetchone()
-
-        cursor.execute("SELECT id_ins FROM solicitud WHERE id_pro = :id_pro AND id_usuario = :id_usuario", 
-                      {
-                       'id_pro': prog[0],
-                       'id_usuario': session.get('user_id')
-                       })
-        soli = cursor.fetchone()
-        id_ins = soli[0]
+        if not prog:
+            return jsonify({'existe': False})
 
         cursor.execute("""
             SELECT 1 FROM solicitud 
