@@ -408,6 +408,9 @@ def obtener_homologaciones():
 
 @app.route('/guardar_homologaciones', methods=['POST'])
 def guardar_homologaciones():
+    if not session.get('user_id'):
+        return jsonify({'error': 'Debe iniciar sesión'}), 401
+
     data = request.get_json()
     homologaciones = data.get("homologaciones", [])  # 👈 corregido: plural
     justificacion = data.get("texto", "")
@@ -419,6 +422,10 @@ def guardar_homologaciones():
     try:
         if not homologaciones:
             print("⚠️ No se proporcionaron homologaciones.")
+        cursor.execute("SELECT id_ins FROM solicitud WHERE id_usuario = :id", {'id': session['user_id']})
+        propias = {str(fila[0]) for fila in cursor.fetchall()}
+        if any(str(h['id_solicitud']) not in propias for h in homologaciones):
+            return jsonify({'error': 'Solicitud no autorizada'}), 403
         for h in homologaciones:
             print(f"id_solicitud: {h['id_solicitud']}, nombre: {h['nombre']}, justificacion: {justificacion}")
             cursor.execute("""
@@ -1270,6 +1277,9 @@ def obtener_pagos():
 
 @app.route('/confirmar_pago', methods=['POST'])
 def confirmar_pago():
+    if not session.get('user_id'):
+        return jsonify({'error': 'Debe iniciar sesión'}), 401
+
     try:
         data = request.get_json()
         id_formulario = data.get('id')
@@ -1280,8 +1290,10 @@ def confirmar_pago():
         cursor.execute("""
             UPDATE pago
             SET estado_pago = 'Pagado'
-            WHERE id_pago = :id_pago
-        """, {'id_pago': id_formulario})
+            WHERE id_pago = :id_pago AND id_usuario = :id_usuario
+        """, {'id_pago': id_formulario, 'id_usuario': session['user_id']})
+        if cursor.rowcount == 0:
+            return jsonify({'error': 'Pago no encontrado'}), 404
         conexion.commit()
         print("2 Confirmación completada para la solicitud ID:", id_formulario)
 

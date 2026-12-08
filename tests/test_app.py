@@ -103,3 +103,24 @@ class T2SesionEstudiante(unittest.TestCase):
         login_student(c, 'Juan')
         c.get('/logout')
         self.assertEqual(c.get('/administrador/dashboard').status_code, 200)
+
+
+class T3SoloLoPropio(unittest.TestCase):
+    def pago1(self):
+        return db('SELECT estado_pago FROM pago WHERE id_pago=1')[0][0]
+
+    def credito(self, c):
+        return c.post('/guardar_homologaciones', json={'texto': 'x', 'homologaciones': [{'id_solicitud': 1, 'nombre': 'AjenaT3'}]})
+
+    def test_anonimo_y_ajeno(self):
+        nadie, ana, juan = cliente(), cliente(), cliente()
+        login_student(ana, 'Ana')
+        login_student(juan, 'Juan')
+        self.assertEqual(nadie.post('/confirmar_pago', json={'id': 1}).status_code, 401)
+        self.assertEqual(self.credito(nadie).status_code, 401)
+        self.assertEqual(ana.post('/confirmar_pago', json={'id': 1}).status_code, 404)
+        self.assertEqual(self.credito(ana).status_code, 403)
+        self.assertEqual(self.pago1(), 'Pendiente')
+        self.assertEqual(db("SELECT COUNT(*) FROM homologacion WHERE nom_as='AjenaT3'")[0][0], 0)
+        self.assertEqual(juan.post('/confirmar_pago', json={'id': 1}).status_code, 200)
+        self.assertEqual(self.pago1(), 'Pagado')
