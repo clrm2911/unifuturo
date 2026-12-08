@@ -80,3 +80,26 @@ class T1SesionAdmin(unittest.TestCase):
         self.assertEqual(b.get('/administrador/dashboard').status_code, 302)
         a.get('/administrador/logout')
         self.assertEqual(a.get('/administrador/dashboard').status_code, 302)
+
+
+class T2SesionEstudiante(unittest.TestCase):
+    def ids(self, c):
+        return sorted({p['id_ins'] for p in c.get('/obtener_pagos').get_json()})
+
+    def test_cada_navegador_ve_lo_suyo_y_logout(self):
+        juan, ana, nadie = cliente(), cliente(), cliente()
+        login_student(juan, 'Juan')
+        login_student(ana, 'Ana')
+        self.assertEqual(self.ids(juan), [1])
+        self.assertEqual(self.ids(ana), [2])
+        self.assertEqual(self.ids(nadie), [])
+        r = juan.get('/logout')
+        self.assertEqual((r.status_code, r.location), (302, '/login'))
+        self.assertEqual(self.ids(juan), [])
+
+    def test_logout_no_cierra_admin(self):
+        c = cliente()
+        login_admin(c)
+        login_student(c, 'Juan')
+        c.get('/logout')
+        self.assertEqual(c.get('/administrador/dashboard').status_code, 200)

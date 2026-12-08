@@ -96,7 +96,6 @@ class homologacion:
 
 # ---------------------------- Instancias -----------------------------
 
-persona = user()
 programa = programa()
 programas = []
 asignatura = asignatura()
@@ -385,7 +384,7 @@ def obtener_homologaciones():
             FROM homologacion
             JOIN solicitud ON homologacion.id_ins = solicitud.id_ins
             WHERE solicitud.id_usuario=:id_usuario
-        """, {'id_usuario': persona.id})
+        """, {'id_usuario': session.get('user_id')})
 
         filas = cursor.fetchall()
         homolos = []
@@ -456,7 +455,7 @@ def obtener_materias():
             JOIN solicitud ON asignatura.id_pro = solicitud.id_pro
             WHERE solicitud.estado = 'Aprobada'
             AND solicitud.id_usuario=:id_usuario
-        """, {'id_usuario': persona.id})
+        """, {'id_usuario': session.get('user_id')})
 
         filas = cursor.fetchall()
         asignaturas = []
@@ -480,7 +479,7 @@ def obtener_materias():
 
 @app.route("/solicitudes_usuario")
 def solicitudes_usuario():
-    if not persona.id:
+    if not session.get('user_id'):
         return jsonify([])
 
     conexion = obtener_conexion()
@@ -490,7 +489,7 @@ def solicitudes_usuario():
         FROM solicitud s
         JOIN programa p ON s.id_pro = p.id_pro
         WHERE s.id_usuario = :id
-    """, {"id": persona.id})
+    """, {"id": session.get('user_id')})
     
     resultado = cursor.fetchall()
     cursor.close()
@@ -539,7 +538,7 @@ def requisitos_programa(nombre_programa):
 def formulario():
     tipo_usuario = request.args.get('tipo_usuario')
     print("🔄 Iniciando el formulario...")
-    print("Persona actual:", persona.id, persona.nombre)
+    print("Usuario actual:", session.get('user_id'))
     if request.method == "POST":
         nombre = request.form.get("name")
         id_programa = request.form.get("programa_id")  # ID del programa seleccionado
@@ -548,25 +547,22 @@ def formulario():
         if not nombre:
             return render_template(
                 "formulario.html",
-                nombre=persona.name,
+                nombre="",
                 error="Nombre es obligatorio"
             )
-
-        # Guardar en persona (temporal)
-        persona.name = nombre
 
         # Guardar en la base de datos
         conexion = obtener_conexion()
         cursor = conexion.cursor()
-        print(f"🔄 Guardando datos de {persona.nombre} con id {persona.id} y nombre {persona.name}")
+        print(f"🔄 Guardando datos de usuario {session.get('user_id')} con nombre {nombre}")
         try:
             cursor.execute("""
                 UPDATE usuario
                 SET name = :name
                 WHERE id_usuario = :id
             """, {
-                "name": persona.name,
-                "id": persona.id
+                "name": nombre,
+                "id": session.get('user_id')
             })
 
             conexion.commit()
@@ -582,7 +578,7 @@ def formulario():
                 WHERE id_usuario = :id_usuario AND id_requisito = :id_requisito
             """, {
                 "valor": valor,
-                "id_usuario": persona.id,
+                "id_usuario": session.get('user_id'),
                 "id_requisito": id_requisito
             })'''
 
@@ -592,7 +588,7 @@ def formulario():
             conexion.close()
             return render_template(
                 "formulario.html",
-                nombre=persona.nombre,
+                nombre=nombre,
                 error="Error guardando los datos"
             )
         cursor.close()
@@ -606,10 +602,10 @@ def formulario():
 
     # --- Aquí va el GET: obtener nombre desde BD ---
     nombre = ""
-    if persona.id:
+    if session.get('user_id'):
         conexion = obtener_conexion()
         cursor = conexion.cursor()
-        cursor.execute("SELECT nombre FROM usuario WHERE id_usuario = :id", {"id": persona.id})
+        cursor.execute("SELECT nombre FROM usuario WHERE id_usuario = :id", {"id": session.get('user_id')})
         resultado = cursor.fetchone()
         cursor.close()
         conexion.close()
@@ -668,15 +664,12 @@ def login():
                     return render_template('login.html', mensaje_error="Contraseña incorrecta", active_form='login')
 
                 # Si todo está bien, guardar los datos en persona
-                persona.id = resultado[0]
-                persona.nombre = resultado[1]
-                persona.contrasena = resultado[2]
-                persona.tipo = resultado[3]
+                session['user_id'] = resultado[0]
 
                 print("✅ Login con:", usuario, contrasena)
                 cursor.close()
                 conexion.close()
-                if persona.tipo == 'Transferencia':
+                if resultado[3] == 'Transferencia':
                     conexion = obtener_conexion()
                     cursor = conexion.cursor()
                     cursor.execute("SELECT * FROM programa")
@@ -729,11 +722,8 @@ def login():
             cursor.execute("SELECT id_usuario, nombre, con_u, tipo FROM usuario WHERE nombre = :nombre1", {"nombre1": nuevo_usuario})
             resultado = cursor.fetchone()
             if resultado:
-                persona.id = resultado[0]
-                persona.nombre = resultado[1]
-                persona.contrasena = resultado[2]
-                persona.tipo = resultado[3]
-                print("✅ Registro con:", persona.nombre, persona.contrasena)
+                session['user_id'] = resultado[0]
+                print("✅ Registro con:", resultado[1])
                 cursor.close()
                 conexion.close()
                 return render_template('login.html')  # También redirige si el registro fue exitoso
@@ -785,6 +775,11 @@ def admin_login():
     
     # GET request
     return render_template('Administrador/login.html')
+
+@app.route('/logout')
+def logout():
+    session.pop('user_id', None)
+    return redirect(url_for('login'))
 
 @app.route('/administrador/logout')
 def admin_logout():
@@ -1162,14 +1157,14 @@ def guardar_requisitos():
             VALUES (solicitud_seq.NEXTVAL, :id_pro, :id_usuario, 'Pendiente')
         """, {
             'id_pro': prog[0],
-            'id_usuario': persona.id
+            'id_usuario': session.get('user_id')
         })
 
         conexion.commit()
         cursor.execute("SELECT id_ins FROM solicitud WHERE id_pro = :id_pro AND id_usuario = :id_usuario", 
                       {
                        'id_pro': prog[0],
-                       'id_usuario': persona.id
+                       'id_usuario': session.get('user_id')
                        })
         soli = cursor.fetchone()
 
@@ -1217,7 +1212,7 @@ def guardar_requisitos():
             INSERT INTO pago (id_pago, id_usuario, id_ins, monto, estado_pago)
             VALUES (pago_seq.NEXTVAL, :id_usuario, :id_ins, 140800, 'Pendiente')
         """, {
-            'id_usuario': persona.id,
+            'id_usuario': session.get('user_id'),
             'id_ins': id_ins
         })
         conexion.commit()
@@ -1246,7 +1241,7 @@ def obtener_pagos():
             JOIN programa p ON s.id_pro = p.id_pro
             JOIN pago pg ON pg.id_ins = s.id_ins
             WHERE s.id_usuario = :id_usuario
-        """, {'id_usuario': persona.id})
+        """, {'id_usuario': session.get('user_id')})
 
         filas = cursor.fetchall()
         pagos = []
@@ -1313,7 +1308,7 @@ def obtener_solicitudes():
             JOIN pago pg ON pg.id_ins = s.id_ins
             WHERE s.id_usuario = :id_usuario
             AND pg.estado_pago = 'Pagado'
-        """, {'id_usuario': persona.id})
+        """, {'id_usuario': session.get('user_id')})
 
         filas = cursor.fetchall()
         solicitudes = []
@@ -1352,7 +1347,7 @@ def verificar_solicitud():
         cursor.execute("SELECT id_ins FROM solicitud WHERE id_pro = :id_pro AND id_usuario = :id_usuario", 
                       {
                        'id_pro': prog[0],
-                       'id_usuario': persona.id
+                       'id_usuario': session.get('user_id')
                        })
         soli = cursor.fetchone()
         id_ins = soli[0]
@@ -1362,7 +1357,7 @@ def verificar_solicitud():
             WHERE id_pro = :id_pro AND id_usuario = :id_usuario
         """, {
             'id_pro': prog[0],
-            'id_usuario': persona.id 
+            'id_usuario': session.get('user_id') 
         })
         resultado = cursor.fetchone()
         return jsonify({'existe': resultado is not None})
