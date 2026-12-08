@@ -1,0 +1,64 @@
+# Corre contra un esquema Oracle desechable (ut_test). Ver el plan para el comando.
+import os
+import sys
+import unittest
+
+import oracledb
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import app2
+
+DSN = app2.dsn
+
+
+def setUpModule():
+    with oracledb.connect(user='system', password='***REMOVED***', dsn=DSN) as con:
+        cur = con.cursor()
+        try:
+            cur.execute('DROP USER ut_test CASCADE')
+        except oracledb.DatabaseError as e:
+            if 'ORA-01918' not in str(e):
+                raise
+        cur.execute('CREATE USER ut_test IDENTIFIED BY ut1234')
+        cur.execute('GRANT CREATE SESSION, CREATE TABLE, CREATE SEQUENCE, UNLIMITED TABLESPACE TO ut_test')
+    app2.usuario, app2.password = 'ut_test', 'ut1234'
+    app2.app.testing = True
+    ruta = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'creacion_tablas.sql')
+    with open(ruta, encoding='utf-8') as f, oracledb.connect(user='ut_test', password='ut1234', dsn=DSN) as con:
+        cur = con.cursor()
+        for sentencia in f.read().split(';'):
+            if sentencia.strip():
+                cur.execute(sentencia)
+        con.commit()
+
+
+def db(sql, params=None):
+    with oracledb.connect(user='ut_test', password='ut1234', dsn=DSN) as con:
+        cur = con.cursor()
+        cur.execute(sql, params or {})
+        filas = cur.fetchall() if cur.description else None
+        con.commit()
+        return filas
+
+
+def cliente():
+    return app2.app.test_client()
+
+
+def login_student(c, nombre, clave='1'):
+    return c.post('/login', data={'form_type': 'login', 'usuario': nombre, 'contrasena': clave})
+
+
+def login_admin(c):
+    return c.post('/administrador/login', data={'usuario': 'admin', 'contrasena': '1'})
+
+
+def register(c, nombre):
+    return c.post('/login', data={'form_type': 'register', 'usuario1': nombre, 'contrasena1': '1',
+                                  'graduation_place': 'Primer ingreso'})
+
+
+class T0Smoke(unittest.TestCase):
+    def test_inicio_y_datos(self):
+        self.assertEqual(cliente().get('/').status_code, 200)
+        self.assertEqual(db('SELECT COUNT(*) FROM programa')[0][0], 4)
