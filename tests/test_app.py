@@ -62,3 +62,21 @@ class T0Smoke(unittest.TestCase):
     def test_inicio_y_datos(self):
         self.assertEqual(cliente().get('/').status_code, 200)
         self.assertEqual(db('SELECT COUNT(*) FROM programa')[0][0], 4)
+
+
+class T1SesionAdmin(unittest.TestCase):
+    def test_anonimo_no_entra(self):
+        c = cliente()
+        for ruta in ('/administrador/dashboard', '/administrador/programas'):
+            r = c.get(ruta)
+            self.assertEqual((r.status_code, r.location), (302, '/administrador/login'), ruta)
+        for ruta in ('/administrador/programas/guardar', '/administrador/asignaturas/guardar'):
+            self.assertEqual(c.post(ruta, data={}).status_code, 401, ruta)
+
+    def test_sesion_por_navegador_y_logout(self):
+        a, b = cliente(), cliente()
+        login_admin(a)
+        self.assertEqual(a.get('/administrador/dashboard').status_code, 200)
+        self.assertEqual(b.get('/administrador/dashboard').status_code, 302)
+        a.get('/administrador/logout')
+        self.assertEqual(a.get('/administrador/dashboard').status_code, 302)

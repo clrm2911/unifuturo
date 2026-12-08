@@ -1,7 +1,9 @@
-from flask import Flask, render_template, jsonify, request, url_for, redirect
-import oracledb, json
+from flask import Flask, render_template, jsonify, request, url_for, redirect, session
+import os, oracledb, json
 
 app = Flask(__name__)
+# Clave aleatoria en cada arranque: reiniciar cierra las sesiones
+app.secret_key = os.environ.get('UNIFUTURO_SECRET') or os.urandom(32)
 
 # Configuración de la conexión
 usuario = "admin"
@@ -95,7 +97,6 @@ class homologacion:
 # ---------------------------- Instancias -----------------------------
 
 persona = user()
-administrador = administrador()
 programa = programa()
 programas = []
 asignatura = asignatura()
@@ -764,10 +765,9 @@ def admin_login():
             resultado = cursor.fetchone()
             
             if resultado:
-                administrador.id = resultado[0]
-                administrador.nombre = resultado[1]
-                administrador.contrasena = resultado[2]
-                print(f"✅ Login exitoso como administrador: {administrador.nombre}")
+                session['admin_id'] = resultado[0]
+                session['admin_nombre'] = resultado[1]
+                print(f"✅ Login exitoso como administrador: {resultado[1]}")
                 return redirect('/administrador/dashboard')  # Redirige al dashboard
             else:
                 print("❌ Credenciales incorrectas para:", usuario)
@@ -788,20 +788,19 @@ def admin_login():
 
 @app.route('/administrador/logout')
 def admin_logout():
-    administrador.id = None
-    administrador.nombre = None
-    administrador.contrasena = None
+    session.pop('admin_id', None)
+    session.pop('admin_nombre', None)
     return redirect('/')
 
 @app.route('/administrador/dashboard')
 def dashboard():
-    if not hasattr(administrador, 'id'):
+    if not session.get('admin_id'):
         return redirect('/administrador/login')
-    return render_template('Administrador/dashboard.html', admin=administrador, active_page='dashboard')
+    return render_template('Administrador/dashboard.html', admin={'nombre': session.get('admin_nombre')}, active_page='dashboard')
 
 @app.route('/administrador/solicitudes')
 def admin_solicitudes():
-    if not hasattr(administrador, 'id'):
+    if not session.get('admin_id'):
         return redirect('/administrador/login')
     
     conexion = obtener_conexion()
@@ -821,7 +820,7 @@ def admin_solicitudes():
         
         return render_template('Administrador/solicitudes.html', 
                             solicitudes=solicitudes,
-                            admin=administrador,
+                            admin={'nombre': session.get('admin_nombre')},
                             active_page='solicitudes')
     except Exception as e:
         print(f"Error obteniendo solicitudes: {e}")
@@ -834,7 +833,7 @@ def admin_solicitudes():
 
 @app.route('/actualizar-estado/<int:id_solicitud>', methods=['POST'])
 def actualizar_estado(id_solicitud):
-    if not hasattr(administrador, 'id'):
+    if not session.get('admin_id'):
         return redirect('/administrador/login')
     
     nuevo_estado = request.form.get('estado')
@@ -863,13 +862,13 @@ def actualizar_estado(id_solicitud):
 
 @app.route('/administrador/programas')
 def admin_programas():
-    if not hasattr(administrador, 'id'):
-        return redirect('administrador/login')
+    if not session.get('admin_id'):
+        return redirect('/administrador/login')
     
     conexion = obtener_conexion()
     if not conexion:
         return render_template('Administrador/programas.html',
-                            admin=administrador,
+                            admin={'nombre': session.get('admin_nombre')},
                             error="Error de conexión")
     
     try:
@@ -884,12 +883,12 @@ def admin_programas():
         
         return render_template('Administrador/programas.html',
                             programas=programas,
-                            admin=administrador,
+                            admin={'nombre': session.get('admin_nombre')},
                             active_page='programas')
     except Exception as e:
         print(f"Error obteniendo programas: {e}")
         return render_template('Administrador/programas.html', 
-                               admin=administrador,
+                               admin={'nombre': session.get('admin_nombre')},
                             error="Error al cargar programas")
     finally:
         if 'cursor' in locals(): cursor.close()
@@ -897,13 +896,13 @@ def admin_programas():
 
 @app.route('/administrador/programas/nuevo')
 def nuevo_programa():
-    if not hasattr(administrador, 'id'):
+    if not session.get('admin_id'):
         return redirect('/administrador/login')
-    return render_template('Administrador/formulario-programas.html', accion="Nuevo", admin=administrador)
+    return render_template('Administrador/formulario-programas.html', accion="Nuevo", admin={'nombre': session.get('admin_nombre')})
 
 @app.route('/administrador/programas/editar/<int:id_programa>')
 def editar_programa(id_programa):
-    if not hasattr(administrador, 'id'):
+    if not session.get('admin_id'):
         return redirect('/administrador/login')
     
     conexion = obtener_conexion()
@@ -933,19 +932,19 @@ def editar_programa(id_programa):
                             programa=programa,
                             requisitos_programa=requisitos_programa,
                             accion="Editar",
-                            admin=administrador)
+                            admin={'nombre': session.get('admin_nombre')})
     except Exception as e:
         print(f"Error al obtener datos del programa: {e}")
         return render_template('Administrador/formulario-programas.html',
                             error="Error al cargar el programa",
-                            admin=administrador)
+                            admin={'nombre': session.get('admin_nombre')})
     finally:
         cursor.close()
         conexion.close()
 
 @app.route('/administrador/programas/eliminar/<int:id_programa>', methods=['POST'])
 def eliminar_programa(id_programa):
-    if not hasattr(administrador, 'id'):
+    if not session.get('admin_id'):
         return redirect('/administrador/login')
     
     conexion = obtener_conexion()
@@ -967,6 +966,9 @@ def eliminar_programa(id_programa):
 
 @app.route('/administrador/programas/guardar', methods=['POST'])
 def guardar_programa():
+    if not session.get('admin_id'):
+        return jsonify({"success": False, "message": "Acceso no autorizado"}), 401
+
     try:
         # Manejo especial para ID en nuevos programas
         id_pro = request.form.get('id_pro')
@@ -1376,7 +1378,7 @@ def verificar_solicitud():
 
 @app.route('/administrador/asignaturas/eliminar/<int:id_asignatura>/<int:id_programa>', methods=['POST'])
 def eliminar_asignatura(id_asignatura, id_programa):
-    if not hasattr(administrador, 'id'):
+    if not session.get('admin_id'):
         return redirect('/administrador/login')
     
     conexion = obtener_conexion()
@@ -1398,7 +1400,7 @@ def eliminar_asignatura(id_asignatura, id_programa):
 
 @app.route('/administrador/asignaturas/guardar', methods=['POST'])
 def guardar_asignatura():
-    if not hasattr(administrador, 'id'):
+    if not session.get('admin_id'):
         return jsonify({"success": False, "message": "Acceso no autorizado"}), 401
     
     try:
@@ -1482,13 +1484,13 @@ def guardar_asignatura():
 
 @app.route('/administrador/asignaturas/editar/<int:id_asignatura>/<int:id_programa>')
 def editar_asignatura(id_asignatura, id_programa):
-    if not hasattr(administrador, 'id'):
+    if not session.get('admin_id'):
         return redirect('/administrador/login')
     
     conexion = obtener_conexion()
     if not conexion:
         return render_template('Administrador/formulario-asignaturas.html', 
-                            admin=administrador,
+                            admin={'nombre': session.get('admin_nombre')},
                             error="Error de conexión")
     
     try:
@@ -1503,7 +1505,7 @@ def editar_asignatura(id_asignatura, id_programa):
         
         if not asignatura:
             return render_template('Administrador/formulario-asignaturas.html',
-                                admin=administrador,
+                                admin={'nombre': session.get('admin_nombre')},
                                 error="Asignatura no encontrada")
         
         # Obtener lista de programas
@@ -1514,11 +1516,11 @@ def editar_asignatura(id_asignatura, id_programa):
                             asignatura=asignatura,
                             programas=programas,
                             accion="Editar",
-                            admin=administrador)
+                            admin={'nombre': session.get('admin_nombre')})
     except Exception as e:
         print(f"Error: {e}")
         return render_template('Administrador/formulario-asignaturas.html',
-                            admin=administrador,
+                            admin={'nombre': session.get('admin_nombre')},
                             error="Error al cargar asignatura")
     finally:
         if 'cursor' in locals(): cursor.close()
@@ -1526,13 +1528,13 @@ def editar_asignatura(id_asignatura, id_programa):
 
 @app.route('/administrador/asignaturas/nuevo')
 def nueva_asignatura():
-    if not hasattr(administrador, 'id'):
+    if not session.get('admin_id'):
         return redirect('/administrador/login')
     
     conexion = obtener_conexion()
     if not conexion:
         return render_template('Administrador/formulario-asignaturas.html', 
-                            admin=administrador,
+                            admin={'nombre': session.get('admin_nombre')},
                             error="Error de conexión")
     
     try:
@@ -1543,11 +1545,11 @@ def nueva_asignatura():
         return render_template('Administrador/formulario-asignaturas.html',
                             accion="Nuevo",
                             programas=programas,
-                            admin=administrador)
+                            admin={'nombre': session.get('admin_nombre')})
     except Exception as e:
         print(f"Error: {e}")
         return render_template('Administrador/formulario-asignaturas.html',
-                            admin=administrador,
+                            admin={'nombre': session.get('admin_nombre')},
                             error="Error al cargar programas")
     finally:
         if 'cursor' in locals(): cursor.close()
@@ -1555,13 +1557,13 @@ def nueva_asignatura():
 
 @app.route('/administrador/asignaturas')
 def admin_asignaturas():
-    if not hasattr(administrador, 'id'):
+    if not session.get('admin_id'):
         return redirect('/administrador/login')
     
     conexion = obtener_conexion()
     if not conexion:
         return render_template('Administrador/asignaturas.html',
-                            admin=administrador,
+                            admin={'nombre': session.get('admin_nombre')},
                             error="Error de conexión")
     
     try:
@@ -1582,12 +1584,12 @@ def admin_asignaturas():
         return render_template('Administrador/asignaturas.html',
                             asignaturas=asignaturas,
                             programas=programas,
-                            admin=administrador,
+                            admin={'nombre': session.get('admin_nombre')},
                             active_page='asignaturas')
     except Exception as e:
         print(f"Error obteniendo asignaturas: {e}")
         return render_template('Administrador/asignaturas.html', 
-                               admin=administrador,
+                               admin={'nombre': session.get('admin_nombre')},
                             error="Error al cargar asignaturas")
     finally:
         if 'cursor' in locals(): cursor.close()
@@ -1595,7 +1597,7 @@ def admin_asignaturas():
 
 @app.route('/actualizar-estado-homologacion/<int:id_homologacion>', methods=['POST'])
 def actualizar_estado_homologacion(id_homologacion):
-    if not hasattr(administrador, 'id'):
+    if not session.get('admin_id'):
         return redirect('/administrador/login')
     
     nuevo_estado = request.form.get('estado')
@@ -1624,13 +1626,13 @@ def actualizar_estado_homologacion(id_homologacion):
 
 @app.route('/administrador/homologaciones')
 def admin_homologaciones():
-    if not hasattr(administrador, 'id'):
+    if not session.get('admin_id'):
         return redirect('/administrador/login')
     
     conexion = obtener_conexion()
     if not conexion:
         return render_template('Administrador/homologaciones.html', 
-                            admin=administrador,
+                            admin={'nombre': session.get('admin_nombre')},
                             error="Error de conexión")
     
     try:
@@ -1655,12 +1657,12 @@ def admin_homologaciones():
         
         return render_template('Administrador/homologaciones.html',
                             homologaciones=homologaciones,
-                            admin=administrador,
+                            admin={'nombre': session.get('admin_nombre')},
                             active_page='homologaciones')
     except Exception as e:
         print(f"Error obteniendo homologaciones: {e}")
         return render_template('Administrador/homologaciones.html', 
-                               admin=administrador,
+                               admin={'nombre': session.get('admin_nombre')},
                             error="Error al cargar homologaciones")
     finally:
         if 'cursor' in locals(): cursor.close()
