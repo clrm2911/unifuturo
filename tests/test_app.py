@@ -12,7 +12,7 @@ DSN = app2.dsn
 
 
 def setUpModule():
-    with oracledb.connect(user='system', password='***REMOVED***', dsn=DSN) as con:
+    with oracledb.connect(user='system', password=os.environ['ORACLE_SYSTEM_PASSWORD'], dsn=DSN) as con:
         cur = con.cursor()
         try:
             cur.execute('DROP USER ut_test CASCADE')

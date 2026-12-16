@@ -1,12 +1,18 @@
 from flask import Flask, render_template, jsonify, request
+import os
 import oracledb
 
 app = Flask(__name__)
 
 # Configuración de la conexión
-usuario = "admin"
-password = "***REMOVED***"
-dsn = oracledb.makedsn("localhost", 1521, service_name="XEPDB1")  # Cambia a XE si aplica
+# Credenciales por variables de entorno (ver .env.example)
+usuario = os.environ.get("ORACLE_USER", "admin")
+password = os.environ.get("ORACLE_PASSWORD", "")
+dsn = oracledb.makedsn(
+    os.environ.get("ORACLE_HOST", "localhost"),
+    int(os.environ.get("ORACLE_PORT", "1521")),
+    service_name=os.environ.get("ORACLE_SERVICE", "XEPDB1"),  # XE si aplica
+)
 
 # Función de conexión
 def obtener_conexion():

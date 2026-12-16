@@ -6,9 +6,14 @@ app = Flask(__name__)
 app.secret_key = os.environ.get('UNIFUTURO_SECRET') or os.urandom(32)
 
 # Configuración de la conexión
-usuario = "admin"
-password = "***REMOVED***"
-dsn = oracledb.makedsn("localhost", 1521, service_name="XEPDB1")  # Cambia a XE si aplica
+# Credenciales por variables de entorno (ver .env.example)
+usuario = os.environ.get("ORACLE_USER", "admin")
+password = os.environ.get("ORACLE_PASSWORD", "")
+dsn = oracledb.makedsn(
+    os.environ.get("ORACLE_HOST", "localhost"),
+    int(os.environ.get("ORACLE_PORT", "1521")),
+    service_name=os.environ.get("ORACLE_SERVICE", "XEPDB1"),  # XE si aplica
+)
 
 # ------------------------------ Clases -------------------------------
   
